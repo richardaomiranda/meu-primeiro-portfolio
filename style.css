@@ -1,0 +1,294 @@
+* {
+  padding: 0;
+  margin: 0;
+  font-family: "Montserrat", sans-serif;
+  box-sizing: border-box;
+  transition: 0.2s linear;
+}
+
+.background {
+  background-image: url(img/b7c4f606-46ba-4b76-bc56-31c40efa68fd.png);
+  background-size: cover;
+  background-position: center;
+  height: 100vh;
+  width: 100%;
+}
+
+nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 45px;
+  padding-left: 8%;
+  padding-right: 8%;
+}
+
+.logo {
+  color: #fff;
+  font-size: 35px;
+  cursor: pointer;
+  letter-spacing: 1px;
+}
+
+nav ul li {
+  list-style-type: none;
+  display: inline-block;
+  padding: 10px 25px;
+}
+
+nav ul li a {
+  color: #fff;
+  text-decoration: none;
+  font-weight: bold;
+  text-transform: capitalize;
+}
+
+.subtitle {
+  color: #fff;
+  margin: 20px 0px 20px;
+  font-size: 20px;
+}
+
+nav ul li a:hover {
+  color: #2aa9e0;
+  transform: 0.4s;
+  border-bottom: 0.1rem solid #2aa9e0;
+  font-size: 1.1rem;
+}
+
+.btn {
+  background-color: blue;
+  color: white;
+  text-decoration: none;
+  border: 2px solid transparent;
+  font-weight: bold;
+  padding: 10px 25px;
+  border-radius: 30px;
+  transition: transform 0.4s;
+}
+
+.btn:hover {
+  transform: scale(1.2);
+}
+
+.main {
+  position: absolute;
+  top: 50%;
+  left: 8%;
+  transform: translateY(-50%);
+}
+
+h1 {
+  color: white;
+  margin: 20px 0px 20px;
+  font-size: 75px;
+}
+
+h3 {
+  color: white;
+  font-size: 25px;
+  margin-bottom: 50px;
+}
+
+h4 {
+  color: #00cfff;
+  letter-spacing: 2px;
+  font-size: 20px;
+}
+
+.background-color-sobre {
+  background-color: #061020;
+  width: 100%;
+  padding: 100px 0px;
+}
+
+.background-color-sobre img {
+  border-radius: 50%;
+  display: flex;
+  height: 430px;
+  width: 530px;
+}
+
+.text-sobre {
+  width: 550px;
+}
+
+.main-sobre {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  width: 1130px;
+  margin: 0 auto;
+}
+
+.text-sobre h2 {
+  color: #fff;
+  font-size: 75px;
+  text-transform: capitalize;
+  margin-bottom: 20px;
+}
+
+.text-sobre h5 {
+  color: #fff;
+  letter-spacing: 2px;
+  font-size: 22px;
+  margin-bottom: 25px;
+  text-transform: capitalize;
+}
+
+.text-sobre p {
+  color: #00cfff;
+  letter-spacing: 1px;
+  line-height: 28px;
+  font-size: 18px;
+  margin-bottom: 45px;
+}
+
+button {
+  background-color: #031133;
+  color: #00cfff;
+  text-transform: none;
+  border: 2px solid transparent;
+  font-weight: bold;
+  padding: 13px 20px;
+  border-radius: 30px;
+  transition: 0.4s;
+}
+
+.container-servicos {
+  background-color: #061020;
+  width: 100%;
+  padding: 100px 0px;
+}
+
+.title h2 {
+  color: white;
+  font-size: 75px;
+  width: 1130px;
+  margin: 30px auto;
+  text-align: center;
+}
+
+.caixa {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 400px;
+  flex-wrap: wrap;
+}
+
+.card {
+  background: #061020;
+  height: 365px;
+  width: 335px;
+  border-radius: 20px;
+  margin: 15px;
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+}
+
+.card i {
+  font-size: 50px;
+  display: block;
+  text-align: center;
+  margin: 25px 0px;
+  color: #2aa9e0;
+}
+
+h5 {
+  color: #fff;
+  font-size: 23px;
+  margin-bottom: 15px;
+}
+
+.paragrafo-button {
+  color: #00cfff;
+  font-size: 16px;
+  line-height: 27px;
+  margin-bottom: 25px;
+}
+
+.paragrafo-button button {
+  margin-top: 25px;
+}
+
+.me-contate {
+  width: 100%;
+  height: 290px;
+  background-color: #061020;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.me-contate p {
+  color: white;
+  font-size: 30px;
+  font-weight: bold;
+  margin-bottom: 25px;
+}
+
+footer {
+  position: relative;
+  width: 100%;
+  height: 400px;
+  background-color: #061020;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+footer h6 {
+  font-size: 35px;
+  color: white;
+}
+
+footer p {
+  color: white;
+  font-size: 15px;
+  width: 500px;
+  text-align: center;
+  margin-top: 15px;
+  letter-spacing: 1px;
+  line-height: 23px;
+}
+
+.redes-sociais {
+  display: flex;
+}
+
+.redes-sociais a {
+  background-color: #2aa9e0;
+  width: 45px;
+  height: 45px;
+  padding: 15px;
+  border-radius: 50%;
+  margin: 22px 10px;
+  color: white;
+  text-decoration: none;
+  font-size: 20px;
+  align-items: center;
+  display: flex;
+  justify-content: center;
+  flex-direction: row;
+}
+
+.redes-sociais a:hover {
+  transform: scale(1.2);
+  transition: 0.3s;
+}
+
+.end {
+  position: absolute;
+  color: #2aa9e0;
+  bottom: 35px;
+  font-size: 14px;
+}
+
+.decoration {
+  text-decoration: none;
+  color: #2aa9e0;
+}
