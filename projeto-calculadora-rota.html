@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="Calculadora de custo de rota — projeto de estudo em HTML, CSS e JavaScript aplicado à logística, com rota automática e mapa via OpenStreetMap." />
+<meta name="theme-color" content="#081526" />
+<title>Calculadora de Custo de Rota — Richard (RCK)</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<style>
+  :root{--bg:#081526;--painel:#0c1e38;--linha:#1b3a63;--texto:#e8f1ff;--suave:#9db8d9;--azul:#2f8cff;--azul2:#59d7ff;--alerta:#ffd166}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:var(--bg);color:var(--texto);font-family:system-ui,Segoe UI,Arial,sans-serif;line-height:1.6;padding:2rem 5vw}
+  main{max-width:960px;margin:0 auto}
+  .tag{color:var(--azul2);text-transform:uppercase;letter-spacing:.15em;font-size:.8rem}
+  h1{font-size:clamp(1.8rem,5vw,2.8rem);line-height:1.15;margin:.6rem 0}
+  .sub{color:var(--suave);max-width:44rem;margin-bottom:2rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.2rem}
+  .card{background:var(--painel);border:1px solid var(--linha);border-radius:.9rem;padding:1.5rem}
+  .card.rota{grid-column:1/-1}
+  label{display:block;color:var(--suave);font-size:.92rem;margin-bottom:.9rem}
+  input,select{width:100%;margin-top:.3rem;padding:.65rem .8rem;border-radius:.55rem;border:1px solid var(--linha);
+        background:var(--bg);color:var(--texto);font-size:1rem}
+  input:focus,select:focus{outline:2px solid var(--azul);border-color:var(--azul)}
+  .check{display:flex;gap:.6rem;align-items:center}
+  .check input{width:auto;margin:0}
+  button{background:var(--azul);color:#fff;border:0;padding:.8rem 1.4rem;border-radius:.6rem;
+         font-weight:600;font-size:1rem;cursor:pointer;margin-top:.4rem}
+  button:hover{background:#1f76e0}
+  button:disabled{opacity:.55;cursor:wait}
+  button.secundario{background:transparent;border:1px solid var(--linha);color:var(--azul2);
+                    padding:.55rem 1rem;font-size:.92rem}
+  button.mini{background:transparent;border:1px solid var(--linha);color:var(--azul2);
+              padding:.5rem .65rem;font-size:.9rem;margin-top:1.55rem}
+  button.remover{color:#ff9d9d}
+  .ponto{display:flex;gap:.5rem;align-items:flex-start}
+  .ponto label{flex:1;min-width:0}
+  .acoes{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center}
+  .status{color:var(--suave);font-size:.92rem;margin-top:.8rem;min-height:1.5rem}
+  .status.alerta{color:var(--alerta)}
+  .trechos{list-style:none;margin-top:.6rem}
+  .trechos li{padding:.45rem 0;border-bottom:1px solid var(--linha);color:var(--suave);font-size:.95rem}
+  .trechos li:last-child{border-bottom:0}
+  .trechos strong{color:var(--texto)}
+  #mapa{height:320px;border-radius:.7rem;border:1px solid var(--linha);margin-top:1rem;display:none;z-index:0}
+  .confirmacao{margin-top:1rem;display:none}
+  .confirmacao p{color:var(--suave);font-size:.92rem;margin-bottom:.5rem}
+  details{margin-top:1rem;border-top:1px solid var(--linha);padding-top:.8rem}
+  summary{cursor:pointer;color:var(--azul2);font-weight:600;margin-bottom:.8rem}
+  table{width:100%;border-collapse:collapse}
+  td{padding:.55rem 0;border-bottom:1px solid var(--linha);color:var(--suave)}
+  td:last-child{text-align:right;color:var(--texto);font-weight:600;white-space:nowrap}
+  tr.total td{color:var(--azul2);font-size:1.15rem;border-bottom:0}
+  .erro{color:#ff9d9d;min-height:1.5rem;margin-top:.8rem}
+  .aviso{color:var(--alerta);font-size:.92rem;margin-top:.6rem;min-height:1.4rem}
+  .salvas{display:flex;gap:.6rem;flex-wrap:wrap;align-items:flex-end;margin-top:1rem}
+  .salvas label{flex:1;min-width:200px;margin-bottom:0}
+  footer{color:var(--suave);font-size:.9rem;margin-top:2rem}
+  footer a{color:var(--azul2)}
+</style>
+</head>
+<body>
+<main>
+  <p class="tag">Projeto de estudo · Logística + JavaScript</p>
+  <h1>Calculadora de custo de rota</h1>
+  <p class="sub">Informe origem, paradas e destino para buscar a distância automática e ver a rota no mapa,
+     ou digite a distância manualmente. A calculadora estima diesel, pedágio, custos da viagem e custo por km.</p>
+
+  <div class="grid">
+    <section class="card rota" aria-label="Rota automática">
+      <div id="pontos">
+        <div class="ponto">
+          <label>Origem
+            <input class="local" type="text" value="Palhoça, SC" placeholder="Cidade, endereço ou local" />
+          </label>
+        </div>
+        <div class="ponto">
+          <label>Destino
+            <input class="local" type="text" value="Florianópolis, SC" placeholder="Cidade, endereço ou local" />
+          </label>
+        </div>
+      </div>
+      <div class="acoes">
+        <button id="adicionarParada" class="secundario" type="button">+ Adicionar parada</button>
+        <button id="inverterRota" class="secundario" type="button">⇅ Inverter rota</button>
+        <button id="buscarRota" type="button">Buscar rota e distância</button>
+      </div>
+      <p class="status" id="statusRota" role="status"></p>
+
+      <div class="confirmacao" id="confirmacao">
+        <p>Confira os locais encontrados. Se algum estiver errado, troque na lista e a rota é refeita:</p>
+        <div id="confirmacaoLocais"></div>
+      </div>
+
+      <div id="mapa" aria-label="Mapa da rota"></div>
+      <ul class="trechos" id="trechos"></ul>
+
+      <div class="salvas">
+        <label>Rotas salvas neste navegador
+          <select id="rotasSalvas"><option value="">Nenhuma rota salva</option></select>
+        </label>
+        <button id="salvarRota" class="secundario" type="button">Salvar rota atual</button>
+        <button id="carregarRota" class="secundario" type="button">Carregar</button>
+        <button id="excluirRota" class="secundario" type="button">Excluir</button>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Dados da rota">
+      <label>Distância da ida (km)
+        <input id="distancia" type="text" inputmode="decimal" value="120" />
+      </label>
+      <label class="check">
+        <input id="idaVolta" type="checkbox" checked /> Contar ida e volta
+      </label>
+      <label>Consumo na ida, carregado (km/l)
+        <input id="consumo" type="text" inputmode="decimal" value="3,5" />
+      </label>
+      <label>Consumo na volta, vazio (km/l)
+        <input id="consumoVolta" type="text" inputmode="decimal" value="4,2" />
+      </label>
+      <label>Preço do diesel (R$/l)
+        <input id="precoDiesel" type="text" inputmode="decimal" value="6,20" />
+      </label>
+      <label>Pedágios da ida (R$) — manual nesta versão
+        <input id="pedagios" type="text" inputmode="decimal" value="80" />
+      </label>
+      <label class="check">
+        <input id="pedagioVolta" type="checkbox" checked /> Repetir o pedágio na volta
+      </label>
+      <label>Outros custos da viagem toda — diária, alimentação etc. (R$)
+        <input id="outros" type="text" inputmode="decimal" value="150" />
+      </label>
+
+      <details>
+        <summary>Custos avançados e veículo</summary>
+        <label>Manutenção + pneus (R$/km)
+          <input id="manutencaoKm" type="text" inputmode="decimal" value="0" />
+        </label>
+        <label>Diária / custo do motorista na viagem (R$)
+          <input id="motorista" type="text" inputmode="decimal" value="0" />
+        </label>
+        <label>Pernoite / hospedagem (R$)
+          <input id="pernoite" type="text" inputmode="decimal" value="0" />
+        </label>
+        <label>Carga, descarga e esperas (R$)
+          <input id="cargaDescarga" type="text" inputmode="decimal" value="0" />
+        </label>
+        <label>Capacidade do tanque (litros, 0 = não sei)
+          <input id="tanque" type="text" inputmode="decimal" value="0" />
+        </label>
+        <label>Eixos do veículo (para pedágio automático futuro)
+          <input id="eixos" type="text" inputmode="numeric" value="2" />
+        </label>
+        <label class="check">
+          <input id="tag" type="checkbox" /> Tem TAG de pedágio
+        </label>
+        <label>URL do backend de pedágio (opcional, futuro)
+          <input id="backendPedagio" type="url" placeholder="https://seu-backend.exemplo/pedagio" />
+        </label>
+        <button id="buscarPedagio" class="secundario" type="button">Buscar pedágio automático</button>
+        <p class="status" id="statusPedagio"></p>
+      </details>
+
+      <button id="calcular" type="button">Calcular</button>
+      <p class="erro" id="erro" role="alert"></p>
+      <p class="aviso" id="avisos"></p>
+    </section>
+
+    <section class="card" aria-label="Resultado">
+      <table>
+        <tr><td>Distância total</td><td id="rDistancia">—</td></tr>
+        <tr><td>Tempo estimado da ida</td><td id="rTempo">—</td></tr>
+        <tr><td>Diesel estimado</td><td id="rLitros">—</td></tr>
+        <tr><td>Custo do diesel</td><td id="rCombustivel">—</td></tr>
+        <tr><td>Pedágios</td><td id="rPedagios">—</td></tr>
+        <tr><td>Outros + avançados</td><td id="rFixos">—</td></tr>
+        <tr><td>Custo por km</td><td id="rPorKm">—</td></tr>
+        <tr class="total"><td>Custo total da rota</td><td id="rTotal">—</td></tr>
+      </table>
+      <div class="acoes">
+        <button id="copiarResumo" class="secundario" type="button">Copiar resumo</button>
+        <button id="whatsappResumo" class="secundario" type="button">Enviar no WhatsApp</button>
+      </div>
+      <p class="status" id="statusResumo"></p>
+    </section>
+  </div>
+
+  <footer>Feito com HTML, CSS e JavaScript puro. Rota, distância e mapa via
+    <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>
+    (Nominatim + OSRM + Leaflet, perfil de carro, sem trânsito e sem restrição de caminhão).
+    Pedágio automático depende de API especializada com chave guardada num backend — a estrutura já está pronta nos custos avançados.</footer>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const brl = v => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const num = (v, casas = 1) =>
+    v.toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas });
+  const espera = ms => new Promise(r => setTimeout(r, ms));
+  // Aceita número no padrão brasileiro: 11,80 / 1.234,56 (e também 11.80).
+  const numeroBR = valor => {
+    let texto = String(valor).trim().replace(/R\$/gi, "").replace(/\s/g, "");
+    if (texto.includes(",")) texto = texto.replace(/\./g, "").replace(",", ".");
+    return parseFloat(texto);
+  };
+  const campo = id => numeroBR(document.getElementById(id).value);
+
+  let duracaoIdaSegundos = null;
+  let rotaDesatualizada = false;
+  let locaisConfirmados = [];
+  let mapa = null, camadaRota = null, marcadores = [];
+  const cacheCandidatos = new Map();
+
+  function rotularPontos() {
+    const pontos = document.querySelectorAll("#pontos .ponto");
+    pontos.forEach((ponto, i) => {
+      const rotulo = ponto.querySelector("label");
+      const texto = i === 0 ? "Origem" : (i === pontos.length - 1 ? "Destino" : "Parada " + i);
+      rotulo.childNodes[0].textContent = texto + "\n            ";
+    });
+  }
+
+  function marcarDesatualizada() {
+    if (duracaoIdaSegundos !== null && !rotaDesatualizada) {
+      rotaDesatualizada = true;
+      const status = document.getElementById("statusRota");
+      status.textContent = "⚠ Você alterou os locais depois da busca. Clique em “Buscar rota e distância” para atualizar.";
+      status.classList.add("alerta");
+    }
+  }
+
+  function ligarDesatualizada(input) {
+    input.addEventListener("input", marcarDesatualizada);
+  }
+  document.querySelectorAll("#pontos .local").forEach(ligarDesatualizada);
+
+  function moverParada(div, direcao) {
+    const pontos = document.getElementById("pontos");
+    const irmao = direcao < 0 ? div.previousElementSibling : div.nextElementSibling;
+    // Não passa da origem (primeiro) nem do destino (último).
+    if (!irmao || irmao === pontos.firstElementChild || irmao === pontos.lastElementChild) return;
+    if (direcao < 0) pontos.insertBefore(div, irmao);
+    else pontos.insertBefore(irmao, div);
+    rotularPontos();
+    marcarDesatualizada();
+  }
+
+  function adicionarParada(valor = "") {
+    const pontos = document.getElementById("pontos");
+    const destino = pontos.lastElementChild;
+    const div = document.createElement("div");
+    div.className = "ponto";
+    div.innerHTML =
+      '<label>Parada\n            ' +
+      '<input class="local" type="text" placeholder="Cidade, endereço ou local" />\n          </label>' +
+      '<button class="mini" type="button" aria-label="Mover parada para cima">↑</button>' +
+      '<button class="mini" type="button" aria-label="Mover parada para baixo">↓</button>' +
+      '<button class="mini remover" type="button" aria-label="Remover parada">Remover</button>';
+    const input = div.querySelector("input");
+    input.value = valor;
+    ligarDesatualizada(input);
+    const botoes = div.querySelectorAll("button");
+    botoes[0].addEventListener("click", () => moverParada(div, -1));
+    botoes[1].addEventListener("click", () => moverParada(div, 1));
+    botoes[2].addEventListener("click", () => { div.remove(); rotularPontos(); marcarDesatualizada(); });
+    pontos.insertBefore(div, destino);
+    rotularPontos();
+    return input;
+  }
+
+  function inverterRota() {
+    const inputs = [...document.querySelectorAll("#pontos .local")];
+    const valores = inputs.map(el => el.value).reverse();
+    inputs.forEach((el, i) => { el.value = valores[i]; });
+    marcarDesatualizada();
+  }
+
+  async function buscarCandidatos(texto) {
+    const chave = texto.trim().toLowerCase();
+    if (cacheCandidatos.has(chave)) return cacheCandidatos.get(chave);
+    const url = "https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5" +
+      "&countrycodes=br&q=" + encodeURIComponent(texto);
+    const resposta = await fetch(url, { headers: { "Accept": "application/json" } });
+    if (!resposta.ok) throw new Error("O serviço de busca de locais respondeu " + resposta.status + ".");
+    const dados = await resposta.json();
+    if (!dados.length) throw new Error('Não encontrei "' + texto + '". Tente cidade + UF, ex.: "Itajaí, SC".');
+    const candidatos = dados.map(d => ({
+      nome: d.display_name.split(",").slice(0, 3).join(","),
+      lat: parseFloat(d.lat), lng: parseFloat(d.lon)
+    }));
+    cacheCandidatos.set(chave, candidatos);
+    return candidatos;
+  }
+
+  function formatarDuracao(segundos) {
+    const horas = Math.floor(segundos / 3600);
+    const minutos = Math.round((segundos % 3600) / 60);
+    if (horas === 0) return minutos + " min";
+    return horas + "h" + String(minutos).padStart(2, "0");
+  }
+
+  function desenharMapa(locais, geometria) {
+    const caixa = document.getElementById("mapa");
+    if (typeof L === "undefined") { caixa.style.display = "none"; return; }
+    caixa.style.display = "block";
+    if (!mapa) {
+      mapa = L.map("mapa");
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "© OpenStreetMap contributors", maxZoom: 19
+      }).addTo(mapa);
+    }
+    if (camadaRota) camadaRota.remove();
+    marcadores.forEach(m => m.remove());
+    marcadores = locais.map((local, i) =>
+      L.marker([local.lat, local.lng]).addTo(mapa)
+        .bindPopup((i === 0 ? "Origem: " : i === locais.length - 1 ? "Destino: " : "Parada: ") + local.nome));
+    if (geometria && geometria.coordinates) {
+      const pontos = geometria.coordinates.map(c => [c[1], c[0]]);
+      camadaRota = L.polyline(pontos, { color: "#2f8cff", weight: 5 }).addTo(mapa);
+      mapa.fitBounds(camadaRota.getBounds(), { padding: [24, 24] });
+    } else {
+      mapa.fitBounds(L.latLngBounds(locais.map(l => [l.lat, l.lng])), { padding: [24, 24] });
+    }
+    setTimeout(() => mapa.invalidateSize(), 50);
+  }
+
+  async function tracarRota(locais) {
+    const coordenadas = locais.map(l => l.lng + "," + l.lat).join(";");
+    const url = "https://routing.openstreetmap.de/routed-car/route/v1/driving/" +
+      coordenadas + "?overview=full&geometries=geojson&steps=false";
+    const resposta = await fetch(url);
+    if (!resposta.ok) throw new Error("O serviço de rotas respondeu " + resposta.status + ".");
+    const dados = await resposta.json();
+    if (dados.code !== "Ok" || !dados.routes || !dados.routes.length) {
+      throw new Error("Não foi possível traçar rota entre esses pontos.");
+    }
+    return dados.routes[0];
+  }
+
+  function mostrarConfirmacao(candidatosPorPonto, textos) {
+    const caixa = document.getElementById("confirmacao");
+    const lista = document.getElementById("confirmacaoLocais");
+    lista.innerHTML = "";
+    candidatosPorPonto.forEach((candidatos, i) => {
+      const label = document.createElement("label");
+      label.textContent = (i === 0 ? "Origem" : i === textos.length - 1 ? "Destino" : "Parada " + i) +
+        ' — "' + textos[i] + '"';
+      const select = document.createElement("select");
+      candidatos.forEach((c, j) => {
+        const opcao = document.createElement("option");
+        opcao.value = j; opcao.textContent = c.nome;
+        select.appendChild(opcao);
+      });
+      select.addEventListener("change", async () => {
+        locaisConfirmados[i] = candidatos[Number(select.value)];
+        try { await aplicarRota(locaisConfirmados); }
+        catch (erro) { document.getElementById("statusRota").textContent = erro.message; }
+      });
+      label.appendChild(select);
+      lista.appendChild(label);
+    });
+    caixa.style.display = "block";
+  }
+
+  async function aplicarRota(locais) {
+    const status = document.getElementById("statusRota");
+    status.classList.remove("alerta");
+    status.textContent = "Calculando a rota…";
+    const rota = await tracarRota(locais);
+    const kmIda = rota.distance / 1000;
+    duracaoIdaSegundos = rota.duration;
+    rotaDesatualizada = false;
+    document.getElementById("distancia").value = kmIda.toFixed(1).replace(".", ",");
+
+    const lista = document.getElementById("trechos");
+    lista.innerHTML = "";
+    rota.legs.forEach((trecho, i) => {
+      const li = document.createElement("li");
+      li.innerHTML = "<strong>" + locais[i].nome + " → " + locais[i + 1].nome + "</strong>: " +
+        num(trecho.distance / 1000) + " km · " + formatarDuracao(trecho.duration);
+      lista.appendChild(li);
+    });
+    desenharMapa(locais, rota.geometry);
+    status.textContent = "Rota encontrada: " + num(kmIda) + " km de ida em " +
+      formatarDuracao(rota.duration) + ". Confira os locais no mapa e o pedágio manual.";
+    calcular();
+  }
+
+  async function buscarRota() {
+    const botao = document.getElementById("buscarRota");
+    const status = document.getElementById("statusRota");
+    const textos = [...document.querySelectorAll("#pontos .local")].map(el => el.value.trim());
+    if (textos.some(t => !t)) {
+      status.textContent = "Preencha origem, paradas e destino antes de buscar.";
+      return;
+    }
+    botao.disabled = true;
+    try {
+      const candidatosPorPonto = [];
+      for (let i = 0; i < textos.length; i++) {
+        status.classList.remove("alerta");
+        status.textContent = "Localizando " + (i + 1) + " de " + textos.length + ": " + textos[i] + "…";
+        candidatosPorPonto.push(await buscarCandidatos(textos[i]));
+        if (i < textos.length - 1) await espera(1100); // Nominatim: máx. 1 consulta/segundo
+      }
+      locaisConfirmados = candidatosPorPonto.map(c => c[0]);
+      mostrarConfirmacao(candidatosPorPonto, textos);
+      await aplicarRota(locaisConfirmados);
+    } catch (erro) {
+      status.textContent = erro.message + " Você ainda pode digitar a distância manualmente.";
+    } finally {
+      botao.disabled = false;
+    }
+  }
+
+  async function buscarPedagioAutomatico() {
+    const status = document.getElementById("statusPedagio");
+    const backend = document.getElementById("backendPedagio").value.trim();
+    if (!backend) {
+      status.textContent = "Falta a URL do backend: a chave da API de pedágio precisa ficar escondida nele, nunca nesta página.";
+      return;
+    }
+    if (locaisConfirmados.length < 2) {
+      status.textContent = "Busque a rota primeiro, para eu saber origem, paradas e destino.";
+      return;
+    }
+    status.textContent = "Consultando pedágios…";
+    try {
+      const resposta = await fetch(backend, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          origin: { lat: locaisConfirmados[0].lat, lng: locaisConfirmados[0].lng },
+          destination: { lat: locaisConfirmados.at(-1).lat, lng: locaisConfirmados.at(-1).lng },
+          waypoints: locaisConfirmados.slice(1, -1).map(l => ({ lat: l.lat, lng: l.lng })),
+          vehicle: { type: "truck", axles: campo("eixos") || 2 },
+          tag: document.getElementById("tag").checked
+        })
+      });
+      if (!resposta.ok) throw new Error("O backend respondeu " + resposta.status + ".");
+      const dados = await resposta.json();
+      const total = dados.total_cents != null ? dados.total_cents / 100 : dados.total;
+      if (!(total >= 0)) throw new Error("O backend não retornou o total de pedágio.");
+      document.getElementById("pedagios").value = total.toFixed(2).replace(".", ",");
+      status.textContent = "Pedágio da ida atualizado: " + brl(total) + ".";
+      calcular();
+    } catch (erro) {
+      status.textContent = erro.message;
+    }
+  }
+
+  function lerFormulario() {
+    const ids = ["distancia","consumo","consumoVolta","precoDiesel","pedagios","outros",
+      "manutencaoKm","motorista","pernoite","cargaDescarga","tanque","eixos"];
+    const dados = { locais: [...document.querySelectorAll("#pontos .local")].map(el => el.value),
+      idaVolta: document.getElementById("idaVolta").checked,
+      pedagioVolta: document.getElementById("pedagioVolta").checked,
+      tag: document.getElementById("tag").checked };
+    ids.forEach(id => { dados[id] = document.getElementById(id).value; });
+    return dados;
+  }
+
+  function aplicarFormulario(dados) {
+    const pontos = document.getElementById("pontos");
+    while (pontos.children.length > 2) pontos.children[1].remove();
+    const inputs = pontos.querySelectorAll(".local");
+    inputs[0].value = dados.locais[0] || "";
+    inputs[1].value = dados.locais.at(-1) || "";
+    dados.locais.slice(1, -1).forEach(valor => adicionarParada(valor));
+    ["distancia","consumo","consumoVolta","precoDiesel","pedagios","outros",
+     "manutencaoKm","motorista","pernoite","cargaDescarga","tanque","eixos"]
+      .forEach(id => { if (dados[id] != null) document.getElementById(id).value = dados[id]; });
+    document.getElementById("idaVolta").checked = !!dados.idaVolta;
+    document.getElementById("pedagioVolta").checked = dados.pedagioVolta !== false;
+    document.getElementById("tag").checked = !!dados.tag;
+    rotularPontos();
+    marcarDesatualizada();
+    calcular();
+  }
+
+  let rotasMemoria = {};
+  function rotasSalvas() {
+    if (window.hatchWidget && window.hatchWidget.getState) {
+      return window.hatchWidget.getState({ rotas: {} }).rotas || {};
+    }
+    return rotasMemoria;
+  }
+  function gravarRotas(todas) {
+    rotasMemoria = todas;
+    if (window.hatchWidget && window.hatchWidget.setState) {
+      window.hatchWidget.setState({ rotas: todas });
+    }
+  }
+  window.addEventListener("hatch-widget-state", () => atualizarListaSalvas());
+  function atualizarListaSalvas() {
+    const select = document.getElementById("rotasSalvas");
+    const nomes = Object.keys(rotasSalvas());
+    select.innerHTML = nomes.length
+      ? nomes.map(n => '<option value="' + n.replace(/"/g, "&quot;") + '">' + n + "</option>").join("")
+      : '<option value="">Nenhuma rota salva</option>';
+  }
+  function salvarRota() {
+    const dados = lerFormulario();
+    const nome = dados.locais[0] + " → " + dados.locais.at(-1);
+    const todas = rotasSalvas();
+    todas[nome] = dados;
+    gravarRotas(todas);
+    atualizarListaSalvas();
+    document.getElementById("rotasSalvas").value = nome;
+    document.getElementById("statusRota").textContent = "Rota salva: " + nome;
+  }
+
+  let ultimoResumo = "";
+  // INICIO LOGICA PURA — sem DOM, testável isoladamente (inspirado em clean-code-javascript)
+  function calcularCustoRota(dados) {
+    const distanciaTotal = dados.idaVolta ? dados.distanciaIda * 2 : dados.distanciaIda;
+    const litrosIda = dados.distanciaIda / dados.consumoIda;
+    const litrosVolta = dados.idaVolta ? dados.distanciaIda / dados.consumoVolta : 0;
+    const litros = litrosIda + litrosVolta;
+    const custoCombustivel = litros * dados.precoDiesel;
+    const pedagios = dados.pedagioIda * (dados.idaVolta && dados.repetirPedagioVolta ? 2 : 1);
+    const avancados = dados.manutencaoKm * distanciaTotal + dados.motorista +
+      dados.pernoite + dados.cargaDescarga;
+    const custoTotal = custoCombustivel + pedagios + dados.outros + avancados;
+    return {
+      distanciaTotal, litros, custoCombustivel, pedagios, avancados,
+      custoTotal, custoPorKm: custoTotal / distanciaTotal
+    };
+  }
+  // FIM LOGICA PURA
+
+  function calcular() {
+    const distanciaIda = campo("distancia");
+    const idaVolta = document.getElementById("idaVolta").checked;
+    const consumoIda = campo("consumo");
+    const consumoVolta = campo("consumoVolta") || consumoIda;
+    const precoDiesel = campo("precoDiesel");
+    const pedagioIda = campo("pedagios") || 0;
+    const outros = campo("outros") || 0;
+    const erro = document.getElementById("erro");
+    const avisos = [];
+
+    const negativos = [["pedágios", pedagioIda], ["outros custos", outros],
+      ["manutenção/km", campo("manutencaoKm") || 0], ["motorista", campo("motorista") || 0],
+      ["pernoite", campo("pernoite") || 0], ["carga/descarga", campo("cargaDescarga") || 0]]
+      .filter(([, v]) => v < 0).map(([nome]) => nome);
+    if (!(distanciaIda > 0) || !(consumoIda > 0) || !(consumoVolta > 0) || !(precoDiesel >= 0)) {
+      erro.textContent = "Confira distância, consumos e preço do diesel — precisam ser maiores que zero.";
+      return;
+    }
+    if (negativos.length) {
+      erro.textContent = "Valor negativo em: " + negativos.join(", ") + ".";
+      return;
+    }
+    erro.textContent = "";
+    if (consumoIda > 15 || consumoVolta > 15) avisos.push("Consumo acima de 15 km/l — confira se não trocou a unidade.");
+    if (consumoIda < 1 || consumoVolta < 1) avisos.push("Consumo abaixo de 1 km/l — confira o valor digitado.");
+
+    const resultado = calcularCustoRota({
+      distanciaIda, idaVolta, consumoIda, consumoVolta, precoDiesel, pedagioIda,
+      repetirPedagioVolta: document.getElementById("pedagioVolta").checked,
+      outros, manutencaoKm: campo("manutencaoKm") || 0,
+      motorista: campo("motorista") || 0, pernoite: campo("pernoite") || 0,
+      cargaDescarga: campo("cargaDescarga") || 0
+    });
+    const { distanciaTotal, litros, custoCombustivel, pedagios, avancados, custoTotal, custoPorKm } = resultado;
+
+    const tanque = campo("tanque") || 0;
+    if (tanque > 0 && litros > tanque) {
+      avisos.push("Diesel estimado (" + num(litros) + " l) passa do tanque (" + num(tanque, 0) +
+        " l): pelo menos " + (Math.ceil(litros / tanque) - 1) + " abastecimento(s) no caminho.");
+    }
+    document.getElementById("avisos").textContent = avisos.join(" ");
+
+    document.getElementById("rDistancia").textContent = num(distanciaTotal, 0) + " km";
+    document.getElementById("rTempo").textContent =
+      duracaoIdaSegundos === null ? "—" : formatarDuracao(duracaoIdaSegundos);
+    document.getElementById("rLitros").textContent = num(litros) + " l";
+    document.getElementById("rCombustivel").textContent = brl(custoCombustivel);
+    document.getElementById("rPedagios").textContent = brl(pedagios);
+    document.getElementById("rFixos").textContent = brl(outros + avancados);
+    document.getElementById("rPorKm").textContent = brl(custoPorKm) + "/km";
+    document.getElementById("rTotal").textContent = brl(custoTotal);
+
+    const locais = [...document.querySelectorAll("#pontos .local")].map(el => el.value.trim()).filter(Boolean);
+    ultimoResumo =
+      "Rota: " + locais.join(" → ") + (idaVolta ? " (ida e volta)" : " (só ida)") + "\n" +
+      "Distância total: " + num(distanciaTotal, 0) + " km\n" +
+      (duracaoIdaSegundos !== null ? "Tempo estimado da ida: " + formatarDuracao(duracaoIdaSegundos) + "\n" : "") +
+      "Diesel: " + num(litros) + " l (" + brl(custoCombustivel) + ")\n" +
+      "Pedágios: " + brl(pedagios) + "\n" +
+      "Outros + avançados: " + brl(outros + avancados) + "\n" +
+      "Custo por km: " + brl(custoPorKm) + "/km\n" +
+      "Custo total: " + brl(custoTotal);
+  }
+
+  document.getElementById("adicionarParada").addEventListener("click", () => adicionarParada().focus());
+  document.getElementById("inverterRota").addEventListener("click", inverterRota);
+  document.getElementById("buscarRota").addEventListener("click", buscarRota);
+  document.getElementById("buscarPedagio").addEventListener("click", buscarPedagioAutomatico);
+  document.getElementById("calcular").addEventListener("click", calcular);
+  document.getElementById("salvarRota").addEventListener("click", salvarRota);
+  document.getElementById("carregarRota").addEventListener("click", () => {
+    const nome = document.getElementById("rotasSalvas").value;
+    const dados = rotasSalvas()[nome];
+    if (dados) aplicarFormulario(dados);
+  });
+  document.getElementById("excluirRota").addEventListener("click", () => {
+    const nome = document.getElementById("rotasSalvas").value;
+    const todas = rotasSalvas();
+    delete todas[nome];
+    gravarRotas(todas);
+    atualizarListaSalvas();
+  });
+  document.getElementById("copiarResumo").addEventListener("click", async () => {
+    const status = document.getElementById("statusResumo");
+    try { await navigator.clipboard.writeText(ultimoResumo); status.textContent = "Resumo copiado."; }
+    catch { status.textContent = ultimoResumo; }
+  });
+  document.getElementById("whatsappResumo").addEventListener("click", () => {
+    window.open("https://wa.me/?text=" + encodeURIComponent(ultimoResumo), "_blank", "noopener");
+  });
+  document.querySelectorAll("section[aria-label='Dados da rota'] input")
+    .forEach(el => el.addEventListener("input", calcular));
+  rotularPontos();
+  atualizarListaSalvas();
+  calcular();
+</script>
+</body>
+</html>
