@@ -115,7 +115,7 @@
         da esquina. A VoltaFit responde na hora, agenda a aula experimental, cobra quem está
         devendo e chama de volta quem sumiu dos treinos.</p>
       <div class="acoes">
-        <a class="botao" href="#simulador">Testar 14 dias na minha academia</a>
+        <a class="botao" href="#simulador" data-rolar="simulador">Testar 14 dias na minha academia</a>
         <a class="link" href="#dia">ver um dia funcionando</a>
       </div>
       <p class="nota">Sem fidelidade. No número que você já usa.</p>
@@ -214,7 +214,7 @@
         <p class="total" id="rTotal">R$ 197,00/mês</p>
         <p class="nota">Excedente: R$ 0,07 por lembrete/cobrança e R$ 0,45 por campanha.
           No painel você vê a prévia da fatura antes de fechar o mês.</p>
-        <p style="margin-top:1.2rem"><a class="botao" id="verPlanos" href="#planos">Ver os planos e escolher o meu</a></p>
+        <p style="margin-top:1.2rem"><a class="botao" id="verPlanos" href="#planos" data-rolar="planos">Ver os planos e escolher o meu</a></p>
       </div>
     </div>
   </section>
@@ -344,6 +344,12 @@
 
     });
   }
+  document.querySelectorAll("[data-rolar]").forEach(a => {
+    a.addEventListener("click", e => {
+      const alvo = document.getElementById(a.dataset.rolar);
+      if (alvo) { e.preventDefault(); alvo.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    });
+  });
 </script>
 </body>
 </html>
