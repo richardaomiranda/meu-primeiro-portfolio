@@ -132,6 +132,14 @@
     .letreiro .trilho{animation:none}
     html{scroll-behavior:auto}
   }
+
+  .plano{transition:transform .2s ease}
+  .plano:hover{transform:translateY(-6px)}
+  .botao{transition:transform .18s ease,box-shadow .18s ease}
+  .botao:hover{transform:translateY(-3px)}
+  .botao:active{transform:translateY(0) scale(.98)}
+  h1 .linha{display:block;overflow:hidden}
+  h1 .linha>span{display:block}
 </style>
 </head>
 <body>
@@ -148,7 +156,11 @@
 <main>
   <section class="hero" id="inicio">
     <div>
-      <h1>Aluno chamou no WhatsApp. Alguém respondeu?</h1>
+      <h1>
+      <span class="linha"><span>Aluno chamou</span></span>
+      <span class="linha"><span>no WhatsApp.</span></span>
+      <span class="linha"><span>Alguém respondeu?</span></span>
+    </h1>
       <p class="texto">Se a resposta só vem no dia seguinte, muita gente já fechou com a academia
         da esquina. A VoltaFit responde na hora, agenda a aula experimental, cobra quem está
         devendo e chama de volta quem sumiu dos treinos.</p>
@@ -511,6 +523,11 @@
     gsap.registerPlugin(ScrollTrigger);
     const mm2 = gsap.matchMedia();
     mm2.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.from("h1 .linha > span", { yPercent: 110, duration: 1, stagger: .14, ease: "power4.out", delay: .15 });
+      gsap.utils.toArray("section h2").forEach(h => {
+        gsap.from(h, { y: 40, autoAlpha: 0, duration: .8, ease: "power3.out",
+          scrollTrigger: { trigger: h, start: "top 92%", once: true } });
+      });
       const trilho = document.getElementById("diaTrilho");
       if (innerWidth > 900) {
         gsap.to(trilho, { x: () => -(trilho.scrollWidth - innerWidth * .9), ease: "none",
