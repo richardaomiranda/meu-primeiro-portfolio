@@ -175,6 +175,12 @@
   .dia-trilho{overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;max-width:100%;transform:none !important}
   .momento{scroll-snap-align:start}
   .revelar{transform:translateY(36px)}
+
+  /* troca-rapida: ao clicar numa aba, a conversa aparece na hora */
+  #chatCorpo.troca-rapida .balao{animation-delay:0s !important}
+  #chatCorpo.troca-rapida .balao:nth-of-type(3){animation-delay:.25s !important}
+  #chatCorpo.troca-rapida .balao:nth-of-type(4){animation-delay:.5s !important}
+  #chatCorpo.troca-rapida .balao:nth-of-type(5){animation-delay:.75s !important}
 </style>
 </head>
 <body>
@@ -538,7 +544,10 @@
   document.querySelectorAll(".aba").forEach(aba => aba.addEventListener("click", () => {
     document.querySelectorAll(".aba").forEach(a => a.setAttribute("aria-selected", "false"));
     aba.setAttribute("aria-selected", "true");
+    corpo.classList.add("troca-rapida");
     montarConversa(aba.dataset.seg);
+    const car = document.getElementById("carimbo");
+    car.style.animation = "none"; void car.offsetWidth; car.style.animation = "";
   }));
   if (window.gsap) {
     gsap.registerPlugin(ScrollTrigger);
