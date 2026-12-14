@@ -128,8 +128,6 @@
     .momento{scroll-snap-align:start}
     #areia{opacity:.18}
   }
-  @media(prefers-reduced-motion:reduce){
-    .letreiro .trilho{animation:none}
     html{scroll-behavior:auto}
   }
 
@@ -160,8 +158,6 @@
   h1 .linha:nth-child(3)>span{animation-delay:.28s}
   .revelar{transform:translateY(24px);transition:transform .7s cubic-bezier(.22,1,.36,1)}
   .revelar.visivel{transform:none}
-  @media(prefers-reduced-motion:reduce){
-    h1 .linha>span{animation:none}
     .revelar{opacity:1;transform:none;transition:none}
   }
 
@@ -173,7 +169,7 @@
   #chatCorpo .balao:nth-of-type(5){animation-delay:2.6s}
   @keyframes carimbo-bate{0%{opacity:0;transform:scale(1.7) rotate(-16deg)}100%{opacity:1;transform:scale(1) rotate(-6deg)}}
   .carimbo{animation:carimbo-bate .35s ease-in 3.1s both}
-  @media(prefers-reduced-motion:reduce){#chatCorpo .balao,.carimbo{animation:none}}
+  
 </style>
 </head>
 <body>
@@ -444,7 +440,7 @@
   if (window.gsap) {
     gsap.registerPlugin(ScrollTrigger);
     const mm = gsap.matchMedia();
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
+    mm.add("(min-width: 1px)", () => {
       const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
       tl.from(".conversa .balao, .conversa .digitando, .conversa .carimbo", { autoAlpha: 0, y: 14, duration: .01 })
         .to(".conversa .balao:nth-of-type(2)", { autoAlpha: 1, y: 0, duration: .45, delay: .35 })
@@ -556,7 +552,7 @@
   if (window.gsap) {
     gsap.registerPlugin(ScrollTrigger);
     const mm2 = gsap.matchMedia();
-    mm2.add("(prefers-reduced-motion: no-preference)", () => {
+    mm2.add("(min-width: 1px)", () => {
       const trilho = document.getElementById("diaTrilho");
       if (innerWidth > 900) {
         gsap.to(trilho, { x: () => -(trilho.scrollWidth - innerWidth * .9), ease: "none",
