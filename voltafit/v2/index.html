@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="VoltaFit — o WhatsApp da sua academia respondendo, cobrando e trazendo aluno de volta." />
+<title>VoltaFit — aluno chamou, a gente responde</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,500;0,700;0,900;1,900&family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--fundo:#07120e;--tatame:#0e5c46;--verde:#1db954;--zap:#25d366;--faixa:#f2b705;--giz:#f2f5ef;--suave:#a9bcae;--linha:#1d3329;--cartao:#0c1d16}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--fundo);color:var(--giz);font-family:'Barlow',system-ui,sans-serif;line-height:1.6;overflow-x:hidden}
+  ::selection{background:var(--faixa);color:#171a18}
+  :focus-visible{outline:3px solid var(--faixa);outline-offset:2px}
+  #areia{position:fixed;inset:0;z-index:0;opacity:.55;pointer-events:none}
+  .conteudo{position:relative;z-index:1}
+  header{max-width:1200px;margin:0 auto;padding:1.5rem 5vw;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+  .logo{font-family:'Barlow Condensed',sans-serif;font-size:2.1rem;font-weight:700;text-transform:uppercase;color:var(--giz);text-decoration:none}
+  .logo span{color:var(--zap)}
+  nav{display:flex;gap:1.5rem;flex-wrap:wrap}
+  nav a{color:var(--suave);text-decoration:none;font-weight:600}
+  nav a:hover{color:var(--zap)}
+  main{max-width:1200px;margin:0 auto;padding:0 5vw 4rem}
+  section{padding:4.5rem 0 1rem}
+  h1,h2{font-family:'Archivo',sans-serif;font-weight:900;text-transform:uppercase;line-height:.92;letter-spacing:-.01em}
+  h1{font-size:clamp(3.2rem,10vw,8rem)}
+  h1 .linha{display:block;overflow:hidden}
+  h1 .linha>span{display:block}
+  h1 .zap{color:var(--zap)}
+  h1 .contorno{color:transparent;-webkit-text-stroke:2px var(--giz)}
+  h2{font-size:clamp(2.4rem,6vw,4.6rem);margin-bottom:1.2rem}
+  h3{font-family:'Barlow Condensed',sans-serif;font-size:1.7rem;text-transform:uppercase}
+  .hero{padding-top:3rem}
+  .hero .texto{font-size:1.25rem;color:var(--suave);max-width:38rem;margin-top:1.6rem}
+  .acoes{margin-top:2.2rem;display:flex;gap:1rem;flex-wrap:wrap;align-items:center}
+  .botao{display:inline-block;background:var(--zap);color:#062b16;text-decoration:none;font-weight:800;padding:1rem 2rem;border-radius:999px;box-shadow:0 0 0 rgba(37,211,102,0);transition:transform .18s ease,box-shadow .18s ease}
+  .botao:hover{transform:translateY(-3px);box-shadow:0 14px 34px rgba(37,211,102,.35)}
+  .botao:active{transform:translateY(0) scale(.98)}
+  .link{color:var(--zap);font-weight:700}
+  .nota{color:var(--suave);margin-top:1rem}
+
+  .letreiro{border-top:1px solid var(--linha);border-bottom:1px solid var(--linha);padding:.9rem 0;margin-top:4rem;overflow:hidden;white-space:nowrap}
+  .letreiro .trilho{display:inline-block;font-family:'Barlow Condensed',sans-serif;font-size:1.5rem;text-transform:uppercase;letter-spacing:.06em;color:var(--suave)}
+  .letreiro b{color:var(--faixa);font-weight:700}
+
+  .palco{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center}
+  @media(max-width:900px){.palco{grid-template-columns:1fr}}
+  .abas{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.4rem}
+  .aba{background:transparent;border:1px solid var(--linha);color:var(--suave);font-family:inherit;font-weight:700;padding:.55rem 1.2rem;border-radius:999px;cursor:pointer}
+  .aba[aria-selected="true"]{background:var(--faixa);border-color:var(--faixa);color:#171a18}
+  .conversa{background:#e9e2d5;color:#171a18;border-radius:1.2rem;padding:1.3rem;position:relative;box-shadow:0 30px 70px rgba(0,0,0,.5)}
+  .conversa .topo{display:flex;justify-content:space-between;color:#55635a;font-size:.92rem;padding-bottom:.8rem}
+  .online{color:var(--tatame);font-weight:700}
+  .balao{max-width:88%;padding:.65rem .95rem;border-radius:.8rem;margin:.55rem 0;line-height:1.45}
+  .aluno{background:#fff;margin-left:auto;border-bottom-right-radius:.15rem}
+  .robo{background:#d9f8c4;border-bottom-left-radius:.15rem}
+  .hora{display:block;text-align:right;font-size:.72rem;color:#7a8a7f;margin-top:.2rem}
+  .digitando{display:inline-flex;gap:.25rem;background:#d9f8c4;border-radius:.8rem;padding:.7rem .9rem}
+  .digitando i{width:.45rem;height:.45rem;border-radius:50%;background:#5d7a68;display:block}
+  .carimbo{position:absolute;right:1rem;bottom:-1.1rem;transform:rotate(-6deg);border:3px solid var(--tatame);color:var(--tatame);
+    font-family:'Barlow Condensed',sans-serif;font-weight:700;text-transform:uppercase;font-size:1.3rem;
+    padding:.15rem .8rem;border-radius:.35rem;background:rgba(242,245,239,.92)}
+
+  .numeros{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1.2rem;margin-top:2rem}
+  .numero{border-top:3px solid var(--tatame);padding-top:1rem}
+  .numero .valor{font-family:'Archivo',sans-serif;font-weight:900;font-size:3.2rem;line-height:1}
+  .numero p{color:var(--suave)}
+
+  /* Um dia: trilho horizontal dirigido pela rolagem */
+  .dia-wrap{overflow:hidden}
+  .dia-trilho{display:flex;gap:1.4rem;width:max-content;padding:1rem 0 2rem}
+  .momento{width:min(78vw,360px);background:var(--cartao);border:1px solid var(--linha);border-radius:1rem;padding:1.8rem;flex-shrink:0}
+  .momento .hora-grande{font-family:'Archivo',sans-serif;font-weight:900;font-size:3.4rem;color:var(--faixa);line-height:1}
+  .momento p{color:var(--suave);margin-top:.6rem}
+
+  .iso{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center}
+  @media(max-width:900px){.iso{grid-template-columns:1fr}}
+  .iso p{color:var(--suave);font-size:1.12rem;max-width:32rem}
+  .camada{cursor:pointer}
+  .legenda{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;font-size:1.15rem;fill:var(--giz)}
+
+  .simulador{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:2rem;align-items:start;margin-top:1.6rem}
+  label{display:block;color:var(--suave);font-weight:600;margin-bottom:1rem}
+  input{width:100%;margin-top:.3rem;padding:.85rem .95rem;border-radius:.6rem;border:1px solid var(--linha);background:var(--cartao);color:var(--giz);font-size:1.05rem;font-family:inherit}
+  .resultado{background:var(--cartao);border:1px solid var(--linha);border-radius:1rem;padding:1.8rem}
+  .resultado .total{font-family:'Archivo',sans-serif;font-weight:900;font-size:3rem;color:var(--zap);line-height:1.05}
+
+  .planos{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.2rem;margin-top:1.8rem;align-items:stretch}
+  .plano{background:var(--cartao);border:1px solid var(--linha);border-radius:1rem;padding:1.8rem;display:flex;flex-direction:column;transition:transform .2s ease}
+  .plano:hover{transform:translateY(-6px)}
+  .plano.destaque{border:2px solid var(--zap)}
+  .plano .selo{align-self:flex-start;background:var(--faixa);color:#171a18;font-weight:800;font-size:.85rem;padding:.15rem .7rem;border-radius:999px;margin-bottom:.8rem}
+  .preco{font-family:'Archivo',sans-serif;font-weight:900;font-size:3.2rem;line-height:1}
+  .preco small{font-size:1.1rem;color:var(--suave)}
+  .plano ul{list-style:none;color:var(--suave);margin:1.1rem 0 1.5rem;flex:1}
+  .plano li{padding:.35rem 0;border-bottom:1px dashed var(--linha)}
+  .plano li::before{content:"✓ ";color:var(--zap);font-weight:800}
+
+  details{border-bottom:1px solid var(--linha);padding:1.1rem 0}
+  summary{cursor:pointer;font-weight:700;font-size:1.12rem}
+  details p{color:var(--suave);margin-top:.5rem;max-width:44rem}
+
+  .fecho{text-align:left;margin-top:4rem}
+  .fecho h2{font-size:clamp(3rem,9vw,7rem)}
+  footer{max-width:1200px;margin:0 auto;padding:2rem 5vw;color:var(--suave);border-top:1px solid var(--linha);position:relative;z-index:1}
+</style>
+</head>
+<body>
+<canvas id="areia" aria-hidden="true"></canvas>
+<div class="conteudo">
+<header>
+  <a class="logo" href="../">Volta<span>Fit</span></a>
+  <nav aria-label="Navegação principal">
+    <a href="#conversa">A conversa</a>
+    <a href="#dia">Um dia</a>
+    <a href="#simulador">Quanto custa</a>
+    <a href="#planos">Planos</a>
+    <a href="#duvidas">Dúvidas</a>
+  </nav>
+</header>
+<main>
+  <section class="hero">
+    <h1>
+      <span class="linha"><span>Aluno chamou</span></span>
+      <span class="linha"><span>no <span class="zap">WhatsApp.</span></span></span>
+      <span class="linha"><span class="contorno">Quem respondeu?</span></span>
+    </h1>
+    <p class="texto">Se a resposta só vem no dia seguinte, muita gente já fechou com a academia
+      da esquina. A VoltaFit responde na hora, agenda a aula experimental, cobra quem está
+      devendo e chama de volta quem sumiu dos treinos.</p>
+    <div class="acoes">
+      <a class="botao" href="#simulador" data-rolar="simulador">Testar 14 dias na minha academia</a>
+      <a class="link" href="#conversa">ver a conversa acontecendo</a>
+    </div>
+    <p class="nota">Sem fidelidade. No número que você já usa.</p>
+  </section>
+
+  <div class="letreiro" aria-hidden="true">
+    <div class="trilho" id="trilho"></div>
+  </div>
+
+  <section id="conversa">
+    <div class="palco">
+      <div>
+        <h2>21h47. Academia fechada. Aluno novo entrando.</h2>
+        <p class="texto" style="color:var(--suave);font-size:1.15rem;max-width:30rem">
+          Escolhe o segmento e vê a conversa do jeito que ela acontece de verdade,
+          com o seu preço, seu horário e a sua linguagem.</p>
+        <div class="numeros">
+          <div class="numero"><p class="valor"><span data-contar="24">0</span>h</p><p>respondendo, todo dia</p></div>
+          <div class="numero"><p class="valor"><span data-contar="14">0</span> dias</p><p>de piloto pra ver funcionando</p></div>
+          <div class="numero"><p class="valor">R$ <span data-contar="97">0</span></p><p>plano de entrada, sem fidelidade</p></div>
+        </div>
+      </div>
+      <div>
+        <div class="abas" role="tablist" aria-label="Segmento">
+          <button class="aba" role="tab" aria-selected="true" data-seg="musculacao">Musculação</button>
+          <button class="aba" role="tab" aria-selected="false" data-seg="artes">Artes marciais</button>
+          <button class="aba" role="tab" aria-selected="false" data-seg="beach">Beach tennis</button>
+        </div>
+        <div class="conversa" aria-label="Exemplo de conversa no WhatsApp">
+          <div class="topo"><strong id="chatNome">Academia do bairro</strong><span class="online">online</span></div>
+          <div id="chatCorpo"></div>
+          <div class="carimbo" id="carimbo">Aula marcada</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="dia" class="dia-wrap">
+    <h2>Um dia com a VoltaFit</h2>
+    <p style="color:var(--suave)">Continua rolando. O dia anda junto.</p>
+    <div class="dia-trilho" id="diaTrilho">
+      <article class="momento"><p class="hora-grande">06:00</p><h3>Confirmação da turma</h3>
+        <p>Quem tem aula hoje confirma presença. Quem não vem libera a vaga pra lista de espera.</p></article>
+      <article class="momento"><p class="hora-grande">09:30</p><h3>Cobrança sem constranger</h3>
+        <p>Lembrete de vencimento com Pix copia e cola. Ninguém da equipe cobra aluno conhecido pelo nome.</p></article>
+      <article class="momento"><p class="hora-grande">15:00</p><h3>“Cadê o fulano?”</h3>
+        <p>Aluno sem aparecer há 15 dias recebe um “sentimos sua falta, tá tudo bem?” antes de virar cancelamento.</p></article>
+      <article class="momento"><p class="hora-grande">18:00</p><h3>Quadra, tatame, sala cheia</h3>
+        <p>Horário confirmado, lista de espera avisada, ninguém fica falando sozinho no WhatsApp.</p></article>
+      <article class="momento"><p class="hora-grande">21:47</p><h3>Lead da noite</h3>
+        <p>Preço e aula experimental resolvidos com a academia fechada. De manhã, só a aula marcada.</p></article>
+    </div>
+  </section>
+
+  <section>
+    <div class="iso">
+      <div>
+        <h2>A academia, camada por camada</h2>
+        <p>Passa o mouse (ou toca) em cada camada. É assim que a VoltaFit enxerga seu negócio:
+          quem chega, quem treina, quem deve e quem sumiu — cada um com a mensagem certa,
+          na hora certa.</p>
+      </div>
+      <svg viewBox="0 0 520 420" role="img" aria-label="Figura isométrica da academia em camadas" style="width:100%;height:auto">
+        <g class="camada" data-camada="0">
+          <polygon points="260,40 470,140 260,240 50,140" fill="#14532d"/>
+          <polygon points="50,140 260,240 260,272 50,172" fill="#0c3a20"/>
+          <polygon points="470,140 260,240 260,272 470,172" fill="#0a2e1a"/>
+          <text class="legenda" x="260" y="150" text-anchor="middle">Quem chega · lead</text>
+        </g>
+        <g class="camada" data-camada="1">
+          <polygon points="260,150 440,236 260,322 80,236" fill="#0e5c46"/>
+          <polygon points="80,236 260,322 260,350 80,264" fill="#093f30"/>
+          <polygon points="440,236 260,322 260,350 440,264" fill="#073327"/>
+          <text class="legenda" x="260" y="246" text-anchor="middle">Quem treina · presença</text>
+        </g>
+        <g class="camada" data-camada="2">
+          <polygon points="260,248 410,320 260,392 110,320" fill="#8a6d04"/>
+          <polygon points="110,320 260,392 260,416 110,344" fill="#6b5503"/>
+          <polygon points="410,320 260,392 260,416 410,344" fill="#574503"/>
+          <text class="legenda" x="260" y="330" text-anchor="middle">Quem deve · cobrança</text>
+        </g>
+      </svg>
+    </div>
+  </section>
+
+  <section id="simulador">
+    <h2>Quanto custa, de verdade</h2>
+    <p style="color:var(--suave);font-size:1.12rem;max-width:40rem">Além da assinatura, o WhatsApp cobra
+      por mensagem enviada. Em vez de esconder isso na fatura, a conta fica aqui:</p>
+    <div class="simulador">
+      <div>
+        <label>Quantos alunos ativos você tem?
+          <input id="alunos" type="text" inputmode="numeric" value="200" /></label>
+        <label>Lembretes e cobranças por mês
+          <input id="utilidade" type="text" inputmode="numeric" value="800" /></label>
+        <label>Mensagens de campanha e reativação por mês
+          <input id="marketing" type="text" inputmode="numeric" value="100" /></label>
+      </div>
+      <div class="resultado" aria-live="polite">
+        <p>Plano que faz sentido pra você: <strong id="rPlano">Intermediário</strong></p>
+        <p>Assinatura: <strong id="rAssinatura">R$ 197,00</strong></p>
+        <p>Mensagens além da franquia: <strong id="rMensagens">R$ 0,00</strong></p>
+        <p class="total" id="rTotal">R$ 197,00/mês</p>
+        <p class="nota">Excedente: R$ 0,07 por lembrete/cobrança e R$ 0,45 por campanha.</p>
+        <p style="margin-top:1.3rem"><a class="botao" href="#planos" data-rolar="planos">Ver os planos e escolher o meu</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="planos">
+    <h2>Planos</h2>
+    <p style="color:var(--suave);font-size:1.12rem">Começa pequeno, cresce quando fizer sentido.
+      Se não trouxer aluno de volta, você cancela e leva seus contatos.</p>
+    <div class="planos">
+      <article class="plano">
+        <h3>Básico</h3>
+        <p class="preco">R$ 97<small>/mês</small></p>
+        <ul>
+          <li>Atendimento automático dia e noite</li>
+          <li>Aula experimental agendada e confirmada</li>
+          <li>Lembrete de vencimento</li>
+          <li>Até 200 alunos</li>
+          <li>500 lembretes + 50 campanhas por mês</li>
+        </ul>
+        <a class="botao" href="../piloto/?plano=basico">Começar piloto</a>
+      </article>
+      <article class="plano destaque">
+        <span class="selo">o que a maioria escolhe</span>
+        <h3>Intermediário</h3>
+        <p class="preco">R$ 197<small>/mês</small></p>
+        <ul>
+          <li>Tudo do Básico</li>
+          <li>Cobrança com Pix e segunda via</li>
+          <li>Aluno sumido chamado de volta (7, 15 e 30 dias)</li>
+          <li>Caixa de entrada pra equipe toda</li>
+          <li>Até 600 alunos</li>
+          <li>1.500 lembretes + 200 campanhas por mês</li>
+        </ul>
+        <a class="botao" href="../piloto/?plano=intermediario">Começar piloto</a>
+      </article>
+      <article class="plano">
+        <h3>Premium</h3>
+        <p class="preco">R$ 397<small>/mês</small></p>
+        <ul>
+          <li>Tudo do Intermediário</li>
+          <li>Campanhas por perfil de aluno</li>
+          <li>Relatório do que virou matrícula</li>
+          <li>Mais de uma unidade</li>
+          <li>Alunos ilimitados</li>
+          <li>3.000 lembretes + 500 campanhas por mês</li>
+        </ul>
+        <a class="botao" href="../piloto/?plano=premium">Começar piloto</a>
+      </article>
+    </div>
+  </section>
+
+  <section id="duvidas">
+    <h2>Perguntas que todo dono faz</h2>
+    <details><summary>Vou perder meu número?</summary>
+      <p>Não. O número continua sendo da academia, só passa a funcionar pela API oficial
+        do WhatsApp. A gente acompanha a ativação com você.</p></details>
+    <details><summary>E quando o robô não souber responder?</summary>
+      <p>Ele chama sua equipe. A conversa aparece na caixa de entrada com tudo que já foi
+        falado, e um humano continua dali.</p></details>
+    <details><summary>Já tenho sistema de gestão. Preciso trocar?</summary>
+      <p>Não. A VoltaFit cuida do WhatsApp; seu sistema continua cuidando do resto.</p></details>
+    <details><summary>Isso não vai virar spam pro aluno?</summary>
+      <p>Só falamos com quem autorizou, e toda campanha tem opção de sair.</p></details>
+    <details><summary>Tem fidelidade?</summary>
+      <p>Não. Piloto de 14 dias, cancela sem multa se não fizer sentido.</p></details>
+  </section>
+
+  <section class="fecho">
+    <h2>Nenhum aluno<br>sem resposta.</h2>
+    <p style="color:var(--suave);font-size:1.15rem;max-width:38rem">Configurado com seus planos e horários,
+      acompanhado por você por 14 dias. Se nenhuma aula for marcada e ninguém voltar, você não paga nada.</p>
+    <div class="acoes">
+      <a class="botao" href="#simulador" data-rolar="simulador">Testar 14 dias na minha academia</a>
+    </div>
+  </section>
+</main>
+<footer>
+  <p><strong>VoltaFit</strong> — atendimento no WhatsApp para academias, artes marciais e beach tennis ·
+    <a class="link" href="../">versão clássica</a></p>
+</footer>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script>
+  // Letreiro
+  const frase = "Aula experimental <b>·</b> Cobrança com Pix <b>·</b> Aluno sumido de volta <b>·</b> Quadra reservada <b>·</b> Presença confirmada <b>·</b> ";
+  document.getElementById("trilho").innerHTML = frase.repeat(4);
+
+  // Areia: partículas algorítmicas reagindo ao mouse
+  const canvas = document.getElementById("areia"), ctx = canvas.getContext("2d");
+  let W, H, pontos = [], mouse = { x: -999, y: -999 };
+  function dimensionar() {
+    W = canvas.width = innerWidth; H = canvas.height = innerHeight;
+    pontos = Array.from({ length: Math.min(140, W / 10) }, () => ({
+      x: Math.random() * W, y: Math.random() * H,
+      vx: (Math.random() - .5) * .35, vy: (Math.random() - .5) * .35,
+      r: Math.random() * 1.8 + .6
+    }));
+  }
+  dimensionar(); addEventListener("resize", dimensionar);
+  addEventListener("pointermove", e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+  (function desenhar() {
+    ctx.clearRect(0, 0, W, H);
+    for (const p of pontos) {
+      const dx = p.x - mouse.x, dy = p.y - mouse.y, d = Math.hypot(dx, dy);
+      if (d < 130) { p.x += dx / d * 1.4; p.y += dy / d * 1.4; }
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0 || p.x > W) p.vx *= -1;
+      if (p.y < 0 || p.y > H) p.vy *= -1;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7);
+      ctx.fillStyle = "rgba(242,183,5,.5)"; ctx.fill();
+    }
+    requestAnimationFrame(desenhar);
+  })();
+
+  // Conversas por segmento
+  const conversas = {
+    musculacao: { nome: "Academia do bairro", carimbo: "Aula marcada", msgs: [
+      ["aluno", "Boa noite! Quanto tá a mensalidade? Só consigo depois das 19h", "21:47"],
+      ["robo", "Boa noite! Tá R$ 119 no mensal, ou R$ 99/mês no trimestral. Depois das 19h tem turma às 19h e às 20h. Quer vir conhecer amanhã?", "21:47"],
+      ["aluno", "Quero sim, amanhã às 19h", "21:48"],
+      ["robo", "Fechado. Te chamo umas 17h pra confirmar. Traz roupa de treino e uma garrafinha 💪", "21:48"]] },
+    artes: { nome: "Escola de artes marciais", carimbo: "Presença confirmada", msgs: [
+      ["aluno", "Oi! Vocês têm jiu-jitsu pra iniciante? Nunca treinei", "20:15"],
+      ["robo", "Oi! Temos sim. Iniciantes segunda, quarta e sexta às 19h30. A primeira aula é gratuita. Quer vir amanhã?", "20:15"],
+      ["aluno", "Quero! Preciso levar kimono?", "20:16"],
+      ["robo", "Não precisa, a gente empresta na primeira aula. Chega uns 10 min antes pra conhecer a escola 🥋", "20:16"]] },
+    beach: { nome: "Arena de beach tennis", carimbo: "Quadra reservada", msgs: [
+      ["aluno", "Oi! Tem quadra livre hoje às 18h?", "14:02"],
+      ["robo", "Oi! Às 18h a quadra 2 tá livre, R$ 80 a hora. Pra segurar, confirma com Pix de R$ 40. Quer que eu reserve?", "14:02"],
+      ["aluno", "Reserva sim! Somos 4", "14:03"],
+      ["robo", "Reservado 🏖️ Quadra 2, hoje às 18h. Te mando o Pix e um lembrete às 17h.", "14:03"]] }
+  };
+  const corpo = document.getElementById("chatCorpo");
+  function montarConversa(seg) {
+    const c = conversas[seg];
+    document.getElementById("chatNome").textContent = c.nome;
+    document.getElementById("carimbo").textContent = c.carimbo;
+    corpo.innerHTML = c.msgs.map(([quem, texto, hora], i) =>
+      (i === 1 ? '<div class="digitando" aria-hidden="true"><i></i><i></i><i></i></div>' : "") +
+      `<div class="balao ${quem}">${texto}<span class="hora">${hora}</span></div>`).join("");
+    if (window.gsap && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
+      tl.from("#chatCorpo .balao, #chatCorpo .digitando, #carimbo", { autoAlpha: 0, y: 14, duration: .01 })
+        .to("#chatCorpo .balao:nth-of-type(1)", { autoAlpha: 1, y: 0, duration: .45, delay: .2 })
+        .to(".digitando", { autoAlpha: 1, y: 0, duration: .3 })
+        .to(".digitando i", { y: -4, duration: .28, stagger: .12, repeat: 3, yoyo: true, ease: "sine.inOut" }, "<")
+        .to(".digitando", { autoAlpha: 0, height: 0, margin: 0, padding: 0, duration: .25 })
+        .to("#chatCorpo .balao:nth-of-type(3)", { autoAlpha: 1, y: 0, duration: .45 }, "-=.05")
+        .to("#chatCorpo .balao:nth-of-type(4)", { autoAlpha: 1, y: 0, duration: .45, delay: .65 })
+        .to("#chatCorpo .balao:nth-of-type(5)", { autoAlpha: 1, y: 0, duration: .45, delay: .3 })
+        .fromTo("#carimbo", { autoAlpha: 0, scale: 1.7, rotation: -16 },
+          { autoAlpha: 1, scale: 1, rotation: -6, duration: .35, ease: "power4.in" }, "+=.2");
+    }
+  }
+  montarConversa("musculacao");
+  document.querySelectorAll(".aba").forEach(aba => aba.addEventListener("click", () => {
+    document.querySelectorAll(".aba").forEach(a => a.setAttribute("aria-selected", "false"));
+    aba.setAttribute("aria-selected", "true");
+    montarConversa(aba.dataset.seg);
+  }));
+
+  // Simulador
+  const brl = v => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const numero = id => Math.max(0, parseInt(document.getElementById(id).value.replace(/\D/g, ""), 10) || 0);
+  const planos = [
+    { nome: "Básico", preco: 97, alunos: 200, utilidade: 500, marketing: 50 },
+    { nome: "Intermediário", preco: 197, alunos: 600, utilidade: 1500, marketing: 200 },
+    { nome: "Premium", preco: 397, alunos: Infinity, utilidade: 3000, marketing: 500 }
+  ];
+  function simular() {
+    const alunos = numero("alunos"), utilidade = numero("utilidade"), marketing = numero("marketing");
+    const plano = planos.find(p => alunos <= p.alunos) || planos[2];
+    const excedente = Math.max(0, utilidade - plano.utilidade) * 0.07 +
+                      Math.max(0, marketing - plano.marketing) * 0.45;
+    document.getElementById("rPlano").textContent = plano.nome;
+    document.getElementById("rAssinatura").textContent = brl(plano.preco);
+    document.getElementById("rMensagens").textContent = brl(excedente);
+    document.getElementById("rTotal").textContent = brl(plano.preco + excedente) + "/mês";
+    document.querySelectorAll(".plano").forEach((card, i) => {
+      card.style.outline = planos[i] === plano ? "3px solid var(--faixa)" : "";
+      card.style.outlineOffset = planos[i] === plano ? "3px" : "";
+    });
+  }
+  ["alunos", "utilidade", "marketing"].forEach(id =>
+    document.getElementById(id).addEventListener("input", simular));
+  simular();
+
+  document.querySelectorAll("[data-rolar]").forEach(a => a.addEventListener("click", e => {
+    const alvo = document.getElementById(a.dataset.rolar);
+    if (alvo) { e.preventDefault(); alvo.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  }));
+
+  if (window.gsap) {
+    gsap.registerPlugin(ScrollTrigger);
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.from("h1 .linha > span", { yPercent: 110, duration: 1, stagger: .14, ease: "power4.out", delay: .15 });
+      gsap.to("#trilho", { xPercent: -50, duration: 22, repeat: -1, ease: "none" });
+      document.querySelectorAll("[data-contar]").forEach(el => {
+        const fim = +el.dataset.contar, obj = { v: 0 };
+        gsap.to(obj, { v: fim, duration: 1.6, ease: "power2.out",
+          scrollTrigger: { trigger: el, start: "top 90%", once: true },
+          onUpdate: () => el.textContent = Math.round(obj.v) });
+      });
+      const trilho = document.getElementById("diaTrilho");
+      gsap.to(trilho, {
+        x: () => -(trilho.scrollWidth - innerWidth * .9), ease: "none",
+        scrollTrigger: { trigger: "#dia", start: "top 15%", end: () => "+=" + trilho.scrollWidth, scrub: 1, pin: true, invalidateOnRefresh: true }
+      });
+      document.querySelectorAll(".camada").forEach((camada, i) => {
+        camada.addEventListener("pointerenter", () =>
+          gsap.to(camada, { y: -16, duration: .35, ease: "power2.out" }));
+        camada.addEventListener("pointerleave", () =>
+          gsap.to(camada, { y: 0, duration: .45, ease: "power2.inOut" }));
+        gsap.from(camada, { y: 60, autoAlpha: 0, duration: .8, delay: i * .15, ease: "power3.out",
+          scrollTrigger: { trigger: camada, start: "top 92%", once: true } });
+      });
+      gsap.utils.toArray("section h2").forEach(h => {
+        gsap.from(h, { y: 40, autoAlpha: 0, duration: .8, ease: "power3.out",
+          scrollTrigger: { trigger: h, start: "top 90%", once: true } });
+      });
+    });
+  }
+</script>
+</body>
+</html>
