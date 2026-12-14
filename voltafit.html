@@ -419,7 +419,6 @@
     document.getElementById("rMensagens").textContent = brl(excedente);
     document.getElementById("rTotal").textContent = brl(plano.preco + excedente) + "/mês";
     document.querySelectorAll(".plano").forEach((card, i) => {
-      card.style.outline = planos[i] === plano ? "3px solid var(--faixa)" : "";
       card.style.outlineOffset = planos[i] === plano ? "3px" : "";
     });
   }
