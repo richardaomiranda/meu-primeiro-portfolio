@@ -118,6 +118,20 @@
   .legenda{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;font-size:1.15rem;fill:#f4f6f2}
   #areia{position:fixed;inset:0;z-index:0;opacity:.35;pointer-events:none}
   header,main,footer{position:relative;z-index:1}
+
+  /* mobile-robusto: animações que não dependem de pin nem de rolagem precisa */
+  @keyframes letreiro-anda{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+  .letreiro .trilho{animation:letreiro-anda 22s linear infinite;will-change:transform}
+  @media(max-width:900px){
+    .dia-wrap{overflow:visible}
+    .dia-trilho{overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;padding-bottom:1.2rem;max-width:100%}
+    .momento{scroll-snap-align:start}
+    #areia{opacity:.18}
+  }
+  @media(prefers-reduced-motion:reduce){
+    .letreiro .trilho{animation:none}
+    html{scroll-behavior:auto}
+  }
 </style>
 </head>
 <body>
@@ -414,7 +428,7 @@
   let W, H, pontos = [], mouse = { x: -999, y: -999 };
   function dimensionar() {
     W = canvas.width = innerWidth; H = canvas.height = innerHeight;
-    pontos = Array.from({ length: Math.min(110, W / 12) }, () => ({
+    pontos = Array.from({ length: Math.min(innerWidth < 900 ? 45 : 110, W / 12) }, () => ({
       x: Math.random() * W, y: Math.random() * H,
       vx: (Math.random() - .5) * .3, vy: (Math.random() - .5) * .3, r: Math.random() * 1.7 + .6 }));
   }
@@ -473,6 +487,21 @@
     }
   }
   montarConversa("musculacao");
+  // Contadores: funcionam mesmo se o GSAP/ScrollTrigger falhar no celular
+  const io = new IntersectionObserver(entradas => {
+    entradas.forEach(en => {
+      if (!en.isIntersecting) return;
+      const el = en.target, fim = +el.dataset.contar, t0 = performance.now();
+      (function passo(t) {
+        const p = Math.min(1, (t - t0) / 1400);
+        el.textContent = Math.round(fim * (1 - Math.pow(1 - p, 3)));
+        if (p < 1) requestAnimationFrame(passo); else el.textContent = fim;
+      })(t0);
+      io.unobserve(el);
+    });
+  }, { threshold: .4 });
+  document.querySelectorAll("[data-contar]").forEach(el => io.observe(el));
+  setTimeout(() => document.querySelectorAll("[data-contar]").forEach(el => el.textContent = el.dataset.contar), 4000);
   document.querySelectorAll(".aba").forEach(aba => aba.addEventListener("click", () => {
     document.querySelectorAll(".aba").forEach(a => a.setAttribute("aria-selected", "false"));
     aba.setAttribute("aria-selected", "true");
@@ -482,16 +511,11 @@
     gsap.registerPlugin(ScrollTrigger);
     const mm2 = gsap.matchMedia();
     mm2.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.to("#trilho", { xPercent: -50, duration: 22, repeat: -1, ease: "none" });
-      document.querySelectorAll("[data-contar]").forEach(el => {
-        const fim = +el.dataset.contar, obj = { v: 0 };
-        gsap.to(obj, { v: fim, duration: 1.6, ease: "power2.out",
-          scrollTrigger: { trigger: el, start: "top 92%", once: true },
-          onUpdate: () => el.textContent = Math.round(obj.v) });
-      });
       const trilho = document.getElementById("diaTrilho");
-      gsap.to(trilho, { x: () => -(trilho.scrollWidth - innerWidth * .9), ease: "none",
-        scrollTrigger: { trigger: "#dia", start: "top 12%", end: () => "+=" + trilho.scrollWidth, scrub: 1, pin: true, invalidateOnRefresh: true } });
+      if (innerWidth > 900) {
+        gsap.to(trilho, { x: () => -(trilho.scrollWidth - innerWidth * .9), ease: "none",
+          scrollTrigger: { trigger: "#dia", start: "top 12%", end: () => "+=" + trilho.scrollWidth, scrub: 1, pin: true, invalidateOnRefresh: true } });
+      }
       document.querySelectorAll(".camada").forEach((camada, i) => {
         camada.addEventListener("pointerenter", () => gsap.to(camada, { y: -16, duration: .35, ease: "power2.out" }));
         camada.addEventListener("pointerleave", () => gsap.to(camada, { y: 0, duration: .45, ease: "power2.inOut" }));
