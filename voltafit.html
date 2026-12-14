@@ -99,7 +99,7 @@
   .letreiro{border-top:1px solid var(--linha);border-bottom:1px solid var(--linha);padding:.8rem 0;margin-top:3.5rem;overflow:hidden;white-space:nowrap}
   .letreiro .trilho{display:inline-block;font-family:'Barlow Condensed',sans-serif;font-size:1.4rem;text-transform:uppercase;letter-spacing:.06em;color:var(--suave)}
   .letreiro b{color:var(--tatame)}
-  .abas{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.2rem}
+  .abas{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.2rem;position:relative;z-index:5}
   .aba{background:transparent;border:1px solid var(--linha);color:var(--suave);font-family:inherit;font-weight:700;padding:.5rem 1.1rem;border-radius:999px;cursor:pointer}
   .aba[aria-selected="true"]{background:var(--faixa);border-color:var(--faixa);color:#171a18}
   .numeros{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1.2rem;margin-top:2rem}
@@ -586,6 +586,20 @@
       trilhoDia.style.transform = "translateX(" + (-(trilhoDia.scrollWidth - innerWidth * .9) * progresso) + "px)";
     }, { passive: true });
   }
+</script>
+
+<script>
+  function trocarAba(aba) {
+    document.querySelectorAll(".aba").forEach(a => a.setAttribute("aria-selected", "false"));
+    aba.setAttribute("aria-selected", "true");
+    if (typeof montarConversa === "function") {
+      document.getElementById("chatCorpo").classList.add("troca-rapida");
+      montarConversa(aba.dataset.seg);
+    }
+  }
+  document.querySelectorAll(".aba").forEach(aba => {
+    aba.addEventListener("click", () => trocarAba(aba));
+  });
 </script>
 </body>
 </html>
