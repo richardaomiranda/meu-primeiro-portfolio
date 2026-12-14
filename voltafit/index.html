@@ -315,6 +315,10 @@
     document.getElementById("rAssinatura").textContent = brl(plano.preco);
     document.getElementById("rMensagens").textContent = brl(excedente);
     document.getElementById("rTotal").textContent = brl(plano.preco + excedente) + "/mês";
+    document.querySelectorAll(".plano").forEach((card, i) => {
+      card.style.outline = planos[i] === plano ? "3px solid var(--faixa)" : "";
+      card.style.outlineOffset = planos[i] === plano ? "3px" : "";
+    });
   }
   ["alunos", "utilidade", "marketing"].forEach(id =>
     document.getElementById(id).addEventListener("input", simular));
