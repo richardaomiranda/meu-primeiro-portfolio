@@ -11,7 +11,7 @@
 <style>
   :root{
     --giz:#f4f6f2; --tatame:#0e5c46; --tatame-escuro:#093f30; --anilha:#171a18;
-    --faixa:#f2b705; --areia:#e8dcc3; --linha:#d8ddd4; --suave:#55635a;
+    --faixa:#f2b705; --areia:#e8dcc3; --linha:#d8ddd4; --suave:#3d4c42;
   }
   *{margin:0;padding:0;box-sizing:border-box}
   html{scroll-behavior:smooth}
@@ -140,6 +140,18 @@
   .botao:active{transform:translateY(0) scale(.98)}
   h1 .linha{display:block;overflow:hidden}
   h1 .linha>span{display:block}
+
+  /* pc-ajuste */
+  @media(min-width:901px){
+    main{max-width:1180px}
+    .hero{grid-template-columns:1.05fr .95fr;gap:4rem}
+    h1{font-size:clamp(3.4rem,6.2vw,5.4rem)}
+    .texto,.hero .texto{color:#2e3d34}
+    .linha-grade p,.momento p,.segmento p,details p{color:#2e3d34}
+    .plano ul{color:#2e3d34}
+    label{color:#2e3d34}
+    nav a{color:#3d4c42}
+  }
 </style>
 </head>
 <body>
@@ -525,18 +537,18 @@
     mm2.add("(prefers-reduced-motion: no-preference)", () => {
       gsap.from("h1 .linha > span", { yPercent: 110, duration: 1, stagger: .14, ease: "power4.out", delay: .15 });
       gsap.utils.toArray("section h2").forEach(h => {
-        gsap.from(h, { y: 40, autoAlpha: 0, duration: .8, ease: "power3.out",
+        gsap.from(h, { y: 40, duration: .8, ease: "power3.out",
           scrollTrigger: { trigger: h, start: "top 92%", once: true } });
       });
       const trilho = document.getElementById("diaTrilho");
       if (innerWidth > 900) {
         gsap.to(trilho, { x: () => -(trilho.scrollWidth - innerWidth * .9), ease: "none",
-          scrollTrigger: { trigger: "#dia", start: "top 12%", end: () => "+=" + trilho.scrollWidth, scrub: 1, pin: true, invalidateOnRefresh: true } });
+          scrollTrigger: { trigger: "#dia", start: "top 8%", end: () => "+=" + (trilho.scrollWidth - innerWidth * .9), scrub: 1, pin: true, pinSpacing: true, anticipatePin: 1, invalidateOnRefresh: true } });
       }
       document.querySelectorAll(".camada").forEach((camada, i) => {
         camada.addEventListener("pointerenter", () => gsap.to(camada, { y: -16, duration: .35, ease: "power2.out" }));
         camada.addEventListener("pointerleave", () => gsap.to(camada, { y: 0, duration: .45, ease: "power2.inOut" }));
-        gsap.from(camada, { y: 60, autoAlpha: 0, duration: .8, delay: i * .15, ease: "power3.out",
+        gsap.from(camada, { y: 60, duration: .8, delay: i * .15, ease: "power3.out",
           scrollTrigger: { trigger: camada, start: "top 94%", once: true } });
       });
     });
