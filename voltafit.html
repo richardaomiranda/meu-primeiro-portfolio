@@ -71,8 +71,8 @@
   .segmento p{color:#35423a;margin-top:.4rem}
 
   .simulador{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:2rem;align-items:start;margin-top:1.4rem}
-  label{display:block;color:var(--suave);font-weight:600;margin-bottom:1rem}
-  input{width:100%;margin-top:.3rem;padding:.8rem .9rem;border-radius:.5rem;border:1px solid var(--linha);background:#fff;font-size:1rem;font-family:inherit}
+  label{display:block;color:#35423a;font-weight:600;margin-bottom:1rem}
+  input{width:100%;margin-top:.3rem;padding:.8rem .9rem;border-radius:.5rem;border:1px solid var(--linha);background:#fff;color:#171a18;font-size:1rem;font-family:inherit}
   .resultado{background:#fff;border:1px solid var(--linha);border-radius:.8rem;padding:1.6rem}
   .resultado .total{font-family:'Barlow Condensed',sans-serif;font-size:2.6rem;font-weight:700;color:var(--tatame);line-height:1.1}
 
@@ -337,12 +337,6 @@
         .fromTo(".carimbo", { autoAlpha: 0, scale: 1.6, rotation: -14 },
           { autoAlpha: 1, scale: 1, rotation: -6, duration: .35, ease: "power4.in" }, "+=.25");
 
-      gsap.utils.toArray(".linha-grade").forEach(linha => {
-        gsap.from(linha, {
-          autoAlpha: 0, x: -24, duration: .55, ease: "power2.out",
-          scrollTrigger: { trigger: linha, start: "top 88%", once: true }
-        });
-      });
     });
   }
 </script>
