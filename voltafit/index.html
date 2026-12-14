@@ -95,9 +95,33 @@
   .fecho p{max-width:40rem;font-size:1.12rem}
   .fecho .botao{background:var(--faixa);color:var(--anilha);box-shadow:0 4px 0 #b98a04;margin-top:1.4rem}
   footer{max-width:1120px;margin:0 auto;padding:2rem 5vw;color:var(--suave);border-top:1px solid var(--linha)}
+
+  .letreiro{border-top:1px solid var(--linha);border-bottom:1px solid var(--linha);padding:.8rem 0;margin-top:3.5rem;overflow:hidden;white-space:nowrap}
+  .letreiro .trilho{display:inline-block;font-family:'Barlow Condensed',sans-serif;font-size:1.4rem;text-transform:uppercase;letter-spacing:.06em;color:var(--suave)}
+  .letreiro b{color:var(--tatame)}
+  .abas{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:1.2rem}
+  .aba{background:transparent;border:1px solid var(--linha);color:var(--suave);font-family:inherit;font-weight:700;padding:.5rem 1.1rem;border-radius:999px;cursor:pointer}
+  .aba[aria-selected="true"]{background:var(--faixa);border-color:var(--faixa);color:#171a18}
+  .numeros{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1.2rem;margin-top:2rem}
+  .numero{border-top:3px solid var(--tatame);padding-top:.8rem}
+  .numero .valor{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:2.8rem;line-height:1;color:var(--tatame)}
+  .numero p{color:var(--suave)}
+  .dia-wrap{overflow:hidden}
+  .dia-trilho{display:flex;gap:1.2rem;width:max-content;padding:1rem 0 2rem}
+  .momento{width:min(78vw,340px);background:#fff;border:1px solid var(--linha);border-radius:1rem;padding:1.7rem;flex-shrink:0}
+  .momento .hora-grande{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:3.2rem;color:var(--tatame);line-height:1}
+  .momento p{color:#35423a;margin-top:.5rem}
+  .iso{display:grid;grid-template-columns:1fr 1fr;gap:3rem;align-items:center}
+  @media(max-width:900px){.iso{grid-template-columns:1fr}}
+  .iso p{color:#35423a;font-size:1.1rem;max-width:30rem}
+  .camada{cursor:pointer}
+  .legenda{font-family:'Barlow Condensed',sans-serif;text-transform:uppercase;font-size:1.15rem;fill:#f4f6f2}
+  #areia{position:fixed;inset:0;z-index:0;opacity:.35;pointer-events:none}
+  header,main,footer{position:relative;z-index:1}
 </style>
 </head>
 <body>
+<canvas id="areia" aria-hidden="true"></canvas>
 <header>
   <a class="logo" href="#inicio">Volta<span>Fit</span></a>
   <nav aria-label="Navegação principal">
@@ -119,9 +143,21 @@
         <a class="link" href="#dia">ver um dia funcionando</a>
       </div>
       <p class="nota">Sem fidelidade. No número que você já usa.</p>
+      <div class="numeros">
+        <div class="numero"><p class="valor"><span data-contar="24">0</span>h</p><p>respondendo, todo dia</p></div>
+        <div class="numero"><p class="valor"><span data-contar="14">0</span> dias</p><p>de piloto pra ver funcionando</p></div>
+        <div class="numero"><p class="valor">R$ <span data-contar="97">0</span></p><p>plano de entrada, sem fidelidade</p></div>
+      </div>
     </div>
+    <div>
+      <div class="abas" role="tablist" aria-label="Segmento">
+        <button class="aba" role="tab" aria-selected="true" data-seg="musculacao">Musculação</button>
+        <button class="aba" role="tab" aria-selected="false" data-seg="artes">Artes marciais</button>
+        <button class="aba" role="tab" aria-selected="false" data-seg="beach">Beach tennis</button>
+      </div>
     <div class="conversa" aria-label="Exemplo de conversa no WhatsApp">
-      <div class="topo"><strong>Academia do bairro</strong><span class="online">online</span></div>
+      <div class="topo"><strong id="chatNome">Academia do bairro</strong><span class="online">online</span></div>
+      <div id="chatCorpo">
       <div class="balao aluno">Boa noite! Quanto tá a mensalidade? Só consigo depois das 19h
         <span class="hora">21:47</span></div>
       <div class="digitando" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -134,9 +170,13 @@
       <div class="balao robo">Fechado então. Te chamo aqui umas 17h pra confirmar.
         Traz roupa de treino e uma garrafinha 💪
         <span class="hora">21:48</span></div>
-      <div class="carimbo">Aula marcada</div>
+      </div>
+      <div class="carimbo" id="carimbo">Aula marcada</div>
+    </div>
     </div>
   </section>
+
+  <div class="letreiro" aria-hidden="true"><div class="trilho" id="trilho"></div></div>
 
   <div class="quadro">
     <h2>Aluno não cancela do nada</h2>
@@ -191,6 +231,21 @@
     </div>
   </section>
 
+  <section>
+    <div class="iso">
+      <div>
+        <h2>A academia, camada por camada</h2>
+        <p>Passa o mouse (ou toca) em cada camada. É assim que a VoltaFit enxerga seu negócio:
+          quem chega, quem treina, quem deve e quem sumiu — cada um com a mensagem certa, na hora certa.</p>
+      </div>
+      <svg viewBox="0 0 520 420" role="img" aria-label="Figura isométrica da academia em camadas" style="width:100%;height:auto">
+        <g class="camada"><polygon points="260,40 470,140 260,240 50,140" fill="#14532d"/><polygon points="50,140 260,240 260,272 50,172" fill="#0c3a20"/><polygon points="470,140 260,240 260,272 470,172" fill="#0a2e1a"/><text class="legenda" x="260" y="150" text-anchor="middle">Quem chega · lead</text></g>
+        <g class="camada"><polygon points="260,150 440,236 260,322 80,236" fill="#0e5c46"/><polygon points="80,236 260,322 260,350 80,264" fill="#093f30"/><polygon points="440,236 260,322 260,350 440,264" fill="#073327"/><text class="legenda" x="260" y="246" text-anchor="middle">Quem treina · presença</text></g>
+        <g class="camada"><polygon points="260,248 410,320 260,392 110,320" fill="#8a6d04"/><polygon points="110,320 260,392 260,416 110,344" fill="#6b5503"/><polygon points="410,320 260,392 260,416 410,344" fill="#574503"/><text class="legenda" x="260" y="330" text-anchor="middle">Quem deve · cobrança</text></g>
+      </svg>
+    </div>
+  </section>
+
   <section id="simulador">
     <h2>Quanto custa, de verdade</h2>
     <p class="texto">Além da assinatura, o WhatsApp cobra por mensagem enviada.
@@ -234,7 +289,7 @@
           <li>Até 200 alunos</li>
           <li>500 lembretes + 50 campanhas por mês</li>
         </ul>
-        <a class="botao" href="piloto/">Começar piloto</a>
+        <a class="botao" href="piloto/?plano=basico">Começar piloto</a>
       </article>
       <article class="plano destaque">
         <span class="selo">o que a maioria escolhe</span>
@@ -248,7 +303,7 @@
           <li>Até 600 alunos</li>
           <li>1.500 lembretes + 200 campanhas por mês</li>
         </ul>
-        <a class="botao" href="piloto/">Começar piloto</a>
+        <a class="botao" href="piloto/?plano=intermediario">Começar piloto</a>
       </article>
       <article class="plano">
         <h3>Premium</h3>
@@ -261,7 +316,7 @@
           <li>Alunos ilimitados</li>
           <li>3.000 lembretes + 500 campanhas por mês</li>
         </ul>
-        <a class="botao" href="piloto/">Começar piloto</a>
+        <a class="botao" href="piloto/?plano=premium">Começar piloto</a>
       </article>
     </div>
   </section>
@@ -350,6 +405,101 @@
       if (alvo) { e.preventDefault(); alvo.scrollIntoView({ behavior: "smooth", block: "start" }); }
     });
   });
+</script>
+
+<script>
+  const frase = "Aula experimental <b>·</b> Cobrança com Pix <b>·</b> Aluno sumido de volta <b>·</b> Quadra reservada <b>·</b> Presença confirmada <b>·</b> ";
+  document.getElementById("trilho").innerHTML = frase.repeat(4);
+  const canvas = document.getElementById("areia"), ctx = canvas.getContext("2d");
+  let W, H, pontos = [], mouse = { x: -999, y: -999 };
+  function dimensionar() {
+    W = canvas.width = innerWidth; H = canvas.height = innerHeight;
+    pontos = Array.from({ length: Math.min(110, W / 12) }, () => ({
+      x: Math.random() * W, y: Math.random() * H,
+      vx: (Math.random() - .5) * .3, vy: (Math.random() - .5) * .3, r: Math.random() * 1.7 + .6 }));
+  }
+  dimensionar(); addEventListener("resize", dimensionar);
+  addEventListener("pointermove", e => { mouse.x = e.clientX; mouse.y = e.clientY; });
+  (function desenhar() {
+    ctx.clearRect(0, 0, W, H);
+    for (const p of pontos) {
+      const dx = p.x - mouse.x, dy = p.y - mouse.y, d = Math.hypot(dx, dy);
+      if (d < 120) { p.x += dx / d * 1.2; p.y += dy / d * 1.2; }
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0 || p.x > W) p.vx *= -1;
+      if (p.y < 0 || p.y > H) p.vy *= -1;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7);
+      ctx.fillStyle = "rgba(14,92,70,.45)"; ctx.fill();
+    }
+    requestAnimationFrame(desenhar);
+  })();
+  const conversas = {
+    musculacao: { nome: "Academia do bairro", carimbo: "Aula marcada", msgs: [
+      ["aluno","Boa noite! Quanto tá a mensalidade? Só consigo depois das 19h","21:47"],
+      ["robo","Boa noite! Tá R$ 119 no mensal, ou R$ 99/mês no trimestral. Depois das 19h tem turma às 19h e às 20h. Quer vir conhecer amanhã?","21:47"],
+      ["aluno","Quero sim, amanhã às 19h","21:48"],
+      ["robo","Fechado. Te chamo umas 17h pra confirmar. Traz roupa de treino e uma garrafinha 💪","21:48"]] },
+    artes: { nome: "Escola de artes marciais", carimbo: "Presença confirmada", msgs: [
+      ["aluno","Oi! Vocês têm jiu-jitsu pra iniciante? Nunca treinei","20:15"],
+      ["robo","Oi! Temos sim. Iniciantes segunda, quarta e sexta às 19h30. A primeira aula é gratuita. Quer vir amanhã?","20:15"],
+      ["aluno","Quero! Preciso levar kimono?","20:16"],
+      ["robo","Não precisa, a gente empresta na primeira aula. Chega uns 10 min antes pra conhecer a escola 🥋","20:16"]] },
+    beach: { nome: "Arena de beach tennis", carimbo: "Quadra reservada", msgs: [
+      ["aluno","Oi! Tem quadra livre hoje às 18h?","14:02"],
+      ["robo","Oi! Às 18h a quadra 2 tá livre, R$ 80 a hora. Pra segurar, confirma com Pix de R$ 40. Quer que eu reserve?","14:02"],
+      ["aluno","Reserva sim! Somos 4","14:03"],
+      ["robo","Reservado 🏖️ Quadra 2, hoje às 18h. Te mando o Pix e um lembrete às 17h.","14:03"]] }
+  };
+  const corpo = document.getElementById("chatCorpo");
+  function montarConversa(seg) {
+    const c = conversas[seg];
+    document.getElementById("chatNome").textContent = c.nome;
+    document.getElementById("carimbo").textContent = c.carimbo;
+    corpo.innerHTML = c.msgs.map(([quem, texto, hora], i) =>
+      (i === 1 ? '<div class="digitando" aria-hidden="true"><i></i><i></i><i></i></div>' : "") +
+      `<div class="balao ${quem}">${texto}<span class="hora">${hora}</span></div>`).join("");
+    if (window.gsap && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
+      tl.from("#chatCorpo .balao, #chatCorpo .digitando, #carimbo", { autoAlpha: 0, y: 14, duration: .01 })
+        .to("#chatCorpo .balao:nth-of-type(1)", { autoAlpha: 1, y: 0, duration: .45, delay: .2 })
+        .to(".digitando", { autoAlpha: 1, y: 0, duration: .3 })
+        .to(".digitando i", { y: -4, duration: .28, stagger: .12, repeat: 3, yoyo: true, ease: "sine.inOut" }, "<")
+        .to(".digitando", { autoAlpha: 0, height: 0, margin: 0, padding: 0, duration: .25 })
+        .to("#chatCorpo .balao:nth-of-type(3)", { autoAlpha: 1, y: 0, duration: .45 }, "-=.05")
+        .to("#chatCorpo .balao:nth-of-type(4)", { autoAlpha: 1, y: 0, duration: .45, delay: .65 })
+        .to("#chatCorpo .balao:nth-of-type(5)", { autoAlpha: 1, y: 0, duration: .45, delay: .3 })
+        .fromTo("#carimbo", { autoAlpha: 0, scale: 1.7, rotation: -16 },
+          { autoAlpha: 1, scale: 1, rotation: -6, duration: .35, ease: "power4.in" }, "+=.2");
+    }
+  }
+  montarConversa("musculacao");
+  document.querySelectorAll(".aba").forEach(aba => aba.addEventListener("click", () => {
+    document.querySelectorAll(".aba").forEach(a => a.setAttribute("aria-selected", "false"));
+    aba.setAttribute("aria-selected", "true");
+    montarConversa(aba.dataset.seg);
+  }));
+  if (window.gsap) {
+    gsap.registerPlugin(ScrollTrigger);
+    const mm2 = gsap.matchMedia();
+    mm2.add("(prefers-reduced-motion: no-preference)", () => {
+      gsap.to("#trilho", { xPercent: -50, duration: 22, repeat: -1, ease: "none" });
+      document.querySelectorAll("[data-contar]").forEach(el => {
+        const fim = +el.dataset.contar, obj = { v: 0 };
+        gsap.to(obj, { v: fim, duration: 1.6, ease: "power2.out",
+          scrollTrigger: { trigger: el, start: "top 92%", once: true },
+          onUpdate: () => el.textContent = Math.round(obj.v) });
+      });
+      const trilho = document.getElementById("diaTrilho");
+      gsap.to(trilho, { x: () => -(trilho.scrollWidth - innerWidth * .9), ease: "none",
+        scrollTrigger: { trigger: "#dia", start: "top 12%", end: () => "+=" + trilho.scrollWidth, scrub: 1, pin: true, invalidateOnRefresh: true } });
+      document.querySelectorAll(".camada").forEach((camada, i) => {
+        camada.addEventListener("pointerenter", () => gsap.to(camada, { y: -16, duration: .35, ease: "power2.out" }));
+        camada.addEventListener("pointerleave", () => gsap.to(camada, { y: 0, duration: .45, ease: "power2.inOut" }));
+        gsap.from(camada, { y: 60, autoAlpha: 0, duration: .8, delay: i * .15, ease: "power3.out",
+          scrollTrigger: { trigger: camada, start: "top 94%", once: true } });
+      });
+    });
+  }
 </script>
 </body>
 </html>

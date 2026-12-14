@@ -134,6 +134,14 @@
       <label>Quantos alunos ou clientes ativos, mais ou menos?
         <input id="alunos" type="text" inputmode="numeric" placeholder="Ex.: 200" />
       </label>
+      <label>Plano escolhido
+        <select id="plano">
+          <option value="Básico (R$ 97/mês)">Básico — R$ 97/mês</option>
+          <option value="Intermediário (R$ 197/mês)">Intermediário — R$ 197/mês</option>
+          <option value="Premium (R$ 397/mês)">Premium — R$ 397/mês</option>
+          <option value="Ainda não sei">Ainda não sei, quero ajuda pra escolher</option>
+        </select>
+      </label>
       <label>Cidade
         <input id="cidade" type="text" value="Palhoça/SC" />
       </label>
@@ -148,11 +156,14 @@
 <script>
   // Número comercial da VoltaFit (DDI+DDD+número, só dígitos).
   const WHATSAPP_VOLTAFIT = "NUMERO_A_DEFINIR";
+  const planoUrl = new URLSearchParams(location.search).get("plano");
+  const mapaPlanos = { basico: 0, intermediario: 1, premium: 2 };
+  if (planoUrl in mapaPlanos) document.getElementById("plano").selectedIndex = mapaPlanos[planoUrl];
   document.getElementById("enviar").addEventListener("click", () => {
     const v = id => document.getElementById(id).value.trim();
     const texto = "Oi! Sou " + (v("nome") || "...") + ", da " + (v("negocio") || "...") +
       " (" + v("segmento") + ", " + v("cidade") + "). Temos cerca de " + (v("alunos") || "?") +
-      " alunos/clientes ativos e quero testar o piloto de 14 dias da VoltaFit.";
+      " alunos/clientes ativos e quero testar o piloto de 14 dias da VoltaFit no plano " + v("plano") + ".";
     window.open("https://wa.me/" + WHATSAPP_VOLTAFIT + "?text=" + encodeURIComponent(texto), "_blank");
   });
 </script>
