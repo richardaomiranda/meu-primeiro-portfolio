@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="description" content="VoltaFit — automação de WhatsApp para academias, artes marciais e arenas de beach tennis. Aula experimental, cobrança com Pix e reativação de aluno sumido." />
+<meta name="theme-color" content="#081526" />
+<title>VoltaFit — Nenhum aluno sem resposta</title>
+<style>
+  :root{--bg:#081526;--painel:#0c1e38;--linha:#1b3a63;--texto:#e8f1ff;--suave:#9db8d9;--azul:#2f8cff;--azul2:#59d7ff;--verde:#25d366}
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg);color:var(--texto);font-family:system-ui,Segoe UI,Arial,sans-serif;line-height:1.65}
+  header{position:sticky;top:0;z-index:10;background:rgba(8,21,38,.92);border-bottom:1px solid var(--linha);backdrop-filter:blur(8px)}
+  nav{max-width:1120px;margin:0 auto;padding:1rem 5vw;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+  .logo{font-size:1.5rem;font-weight:800;color:var(--texto);text-decoration:none}
+  .logo span{color:var(--verde)}
+  .menu{display:flex;gap:1.3rem;list-style:none;flex-wrap:wrap}
+  .menu a{color:var(--suave);text-decoration:none;font-weight:600}
+  .menu a:hover{color:var(--azul2)}
+  main{max-width:1120px;margin:0 auto;padding:0 5vw 4rem}
+  section{padding:4rem 0 1rem}
+  .hero{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:2.5rem;align-items:center;padding-top:4.5rem}
+  .tag{color:var(--verde);text-transform:uppercase;letter-spacing:.14em;font-size:.82rem;font-weight:700}
+  h1{font-size:clamp(2.2rem,6vw,3.8rem);line-height:1.12;margin:.7rem 0}
+  h2{font-size:clamp(1.7rem,4.5vw,2.5rem);line-height:1.2;margin-bottom:1rem}
+  .sub{color:var(--suave);max-width:36rem;margin-bottom:1.6rem;font-size:1.08rem}
+  .acoes{display:flex;gap:.8rem;flex-wrap:wrap}
+  .botao{display:inline-block;background:var(--verde);color:#062b16;text-decoration:none;font-weight:800;padding:.85rem 1.6rem;border-radius:999px}
+  .botao.secundario{background:transparent;border:1px solid var(--linha);color:var(--azul2)}
+  .chat{background:var(--painel);border:1px solid var(--linha);border-radius:1.2rem;padding:1.4rem}
+  .chat .cabecalho{display:flex;justify-content:space-between;color:var(--suave);font-size:.9rem;border-bottom:1px solid var(--linha);padding-bottom:.8rem;margin-bottom:1rem}
+  .online{color:var(--verde);font-weight:700}
+  .balao{max-width:85%;padding:.7rem 1rem;border-radius:1rem;margin:.6rem 0}
+  .aluno{background:#12325c;margin-left:auto;border-bottom-right-radius:.25rem}
+  .robo{background:#0a2e1f;border:1px solid #14532d;border-bottom-left-radius:.25rem}
+  .selo{display:inline-block;background:#12325c;color:var(--azul2);border-radius:999px;padding:.2rem .7rem;font-size:.82rem;margin-top:.4rem}
+  .grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1.2rem;margin-top:1.6rem}
+  .card{background:var(--painel);border:1px solid var(--linha);border-radius:1rem;padding:1.6rem}
+  .card h3{margin-bottom:.6rem}
+  .card p{color:var(--suave)}
+  .pratica{color:var(--azul2);font-weight:600;margin-top:.7rem}
+  .passos{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1.2rem;margin-top:1.6rem}
+  .numero{font-size:2rem;font-weight:800;color:var(--verde)}
+  label{display:block;color:var(--suave);margin-bottom:1rem}
+  input,select{width:100%;margin-top:.3rem;padding:.7rem .9rem;border-radius:.6rem;border:1px solid var(--linha);background:var(--bg);color:var(--texto);font-size:1rem}
+  .simulador{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:2rem;align-items:start}
+  .resultado{background:var(--painel);border:1px solid var(--linha);border-radius:1rem;padding:1.6rem}
+  .resultado .total{font-size:2rem;font-weight:800;color:var(--verde)}
+  .planos{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.2rem;margin-top:1.6rem}
+  .plano{background:var(--painel);border:1px solid var(--linha);border-radius:1rem;padding:1.8rem}
+  .plano.destaque{border-color:var(--verde);box-shadow:0 0 0 1px var(--verde)}
+  .preco{font-size:2.2rem;font-weight:800;margin:.6rem 0}
+  .preco small{font-size:1rem;color:var(--suave)}
+  .plano ul{list-style:none;color:var(--suave);margin:1rem 0 1.4rem}
+  .plano li{padding:.3rem 0}
+  .plano li::before{content:"✓ ";color:var(--verde);font-weight:800}
+  details{background:var(--painel);border:1px solid var(--linha);border-radius:.8rem;padding:1rem 1.3rem;margin:.7rem 0}
+  summary{cursor:pointer;font-weight:700}
+  details p{color:var(--suave);margin-top:.6rem}
+  footer{border-top:1px solid var(--linha);color:var(--suave);text-align:center;padding:2rem 5vw}
+  .nota{color:var(--suave);font-size:.92rem;margin-top:1rem}
+</style>
+</head>
+<body>
+<header>
+  <nav aria-label="Navegação principal">
+    <a class="logo" href="#inicio">Volta<span>Fit</span></a>
+    <ul class="menu">
+      <li><a href="#como-funciona">Como funciona</a></li>
+      <li><a href="#segmentos">Segmentos</a></li>
+      <li><a href="#simulador">Simulador</a></li>
+      <li><a href="#planos">Planos</a></li>
+      <li><a href="#duvidas">Dúvidas</a></li>
+    </ul>
+    <a class="botao" href="#planos">Testar 14 dias grátis</a>
+  </nav>
+</header>
+<main>
+  <section class="hero" id="inicio">
+    <div>
+      <p class="tag">WhatsApp para academias, luta e beach tennis</p>
+      <h1>Seu próximo aluno já chamou no WhatsApp. Quem respondeu?</h1>
+      <p class="sub">A VoltaFit responde na hora, agenda aula experimental, cobra o vencimento com Pix
+        e traz de volta o aluno que sumiu — pelo número oficial da sua academia, 24 horas por dia.</p>
+      <div class="acoes">
+        <a class="botao" href="#planos">Começar piloto</a>
+        <a class="botao secundario" href="#como-funciona">Ver como funciona</a>
+      </div>
+      <p class="nota">Sem fidelidade · API oficial do WhatsApp · Implantação assistida</p>
+    </div>
+    <div class="chat" aria-label="Exemplo de conversa">
+      <div class="cabecalho"><strong>Academia Exemplo</strong><span class="online">● online agora</span></div>
+      <div class="balao aluno">Oi, quanto custa a mensalidade? Consigo treinar só depois das 19h.</div>
+      <div class="balao robo">Oi! 💪 Mensal R$ 119 ou trimestral R$ 99/mês. Temos turmas às 19h e 20h.
+        Quer agendar uma aula experimental gratuita?</div>
+      <div class="balao aluno">Quero! Amanhã às 19h pode?</div>
+      <div class="balao robo">Fechado! Aula experimental amanhã às 19h. Te lembro 2h antes. ✅
+        <br><span class="selo">Novo lead · Noite · Aula experimental</span></div>
+    </div>
+  </section>
+
+  <section id="dores">
+    <h2>O aluno não cancela de repente. Ele some aos poucos.</h2>
+    <div class="grade">
+      <article class="card"><h3>Lead sem resposta</h3><p>Quem pergunta preço às 22h não espera a recepção abrir amanhã. Resposta imediata, a qualquer hora.</p></article>
+      <article class="card"><h3>Mensalidade atrasada</h3><p>Lembrete antes, no vencimento e depois, com Pix copia e cola. Cobrança sem constrangimento e sem trabalho manual.</p></article>
+      <article class="card"><h3>Aluno sumido</h3><p>Sem presença há 7, 15 ou 30 dias? A VoltaFit chama de volta antes que vire cancelamento.</p></article>
+      <article class="card"><h3>Recepção sobrecarregada</h3><p>Horário, preço e endereço o robô responde. Sua equipe entra só onde precisa de gente.</p></article>
+    </div>
+  </section>
+
+  <section id="como-funciona">
+    <h2>Como funciona</h2>
+    <div class="passos">
+      <article class="card"><p class="numero">1</p><h3>Conectamos seu número</h3><p>Ativação na API oficial do WhatsApp, com acompanhamento. Seu número continua sendo o da academia.</p></article>
+      <article class="card"><p class="numero">2</p><h3>Configuramos sua realidade</h3><p>Planos, horários, modalidades, regras de cobrança e mensagens com a sua linguagem.</p></article>
+      <article class="card"><p class="numero">3</p><h3>Robô atende, equipe assume</h3><p>Conversas organizadas numa caixa de entrada só, com histórico e responsável.</p></article>
+    </div>
+    <div class="grade">
+      <article class="card"><h3>Aula experimental</h3><p>Agenda, confirma e lembra 2h antes.</p><p class="pratica">Na prática: menos falta em aula marcada.</p></article>
+      <article class="card"><h3>Cobrança com Pix</h3><p>Lembretes automáticos e segunda via na conversa.</p><p class="pratica">Na prática: menos inadimplência sem ligar pra ninguém.</p></article>
+      <article class="card"><h3>Reativação</h3><p>Jornadas para aluno sumido e ex-aluno, com consentimento e opção de sair.</p><p class="pratica">Na prática: recuperar 2 alunos paga o plano.</p></article>
+      <article class="card"><h3>Caixa de entrada</h3><p>Equipe inteira no mesmo número, com histórico preservado.</p><p class="pratica">Na prática: nenhuma conversa morre no celular de alguém.</p></article>
+    </div>
+  </section>
+
+  <section id="segmentos">
+    <h2>Feito para o seu segmento</h2>
+    <div class="grade">
+      <article class="card"><h3>Musculação</h3><p>Aula experimental, cobrança, reativação e aniversário do aluno.</p></article>
+      <article class="card"><h3>Artes marciais</h3><p>Confirmação de presença na turma, aviso de exame de faixa e lista de espera.</p></article>
+      <article class="card"><h3>Beach tennis</h3><p>Reserva de quadra por horário com Pix para confirmar e lista de espera quando lota.</p></article>
+    </div>
+  </section>
+
+  <section id="simulador">
+    <h2>Simule o custo, sem letra miúda</h2>
+    <p class="sub">Você paga a assinatura e as mensagens pela tarifa da Meta. Aqui a conta aparece antes da fatura.</p>
+    <div class="simulador">
+      <div>
+        <label>Alunos ativos
+          <input id="alunos" type="text" inputmode="numeric" value="200" />
+        </label>
+        <label>Mensagens de lembrete/cobrança por mês
+          <input id="utilidade" type="text" inputmode="numeric" value="800" />
+        </label>
+        <label>Mensagens de campanha/reativação por mês
+          <input id="marketing" type="text" inputmode="numeric" value="100" />
+        </label>
+      </div>
+      <div class="resultado" aria-live="polite">
+        <p>Plano recomendado: <strong id="rPlano">Intermediário</strong></p>
+        <p>Assinatura: <strong id="rAssinatura">R$ 197,00</strong></p>
+        <p>Mensagens além da franquia: <strong id="rMensagens">R$ 0,00</strong></p>
+        <p class="total" id="rTotal">R$ 197,00/mês</p>
+        <p class="nota">Estimativa com franquias do plano e excedente de R$ 0,07 (utilidade)
+          e R$ 0,45 (marketing) por mensagem.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="planos">
+    <h2>Planos para cada tamanho de academia</h2>
+    <div class="planos">
+      <article class="plano">
+        <h3>Básico</h3>
+        <p class="preco">R$ 97<small>/mês</small></p>
+        <ul>
+          <li>Menu automático 24h</li>
+          <li>Aula experimental agendada e confirmada</li>
+          <li>Lembrete de vencimento</li>
+          <li>1 número, até 200 alunos</li>
+          <li>500 lembretes + 50 campanhas/mês</li>
+        </ul>
+        <a class="botao secundario" href="#duvidas">Começar piloto</a>
+      </article>
+      <article class="plano destaque">
+        <h3>Intermediário</h3>
+        <p class="preco">R$ 197<small>/mês</small></p>
+        <ul>
+          <li>Tudo do Básico</li>
+          <li>Cobrança com Pix e segunda via</li>
+          <li>Reativação 7/15/30 dias</li>
+          <li>Caixa de entrada para a equipe</li>
+          <li>Até 600 alunos</li>
+          <li>1.500 lembretes + 200 campanhas/mês</li>
+        </ul>
+        <a class="botao" href="#duvidas">Começar piloto</a>
+      </article>
+      <article class="plano">
+        <h3>Premium</h3>
+        <p class="preco">R$ 397<small>/mês</small></p>
+        <ul>
+          <li>Tudo do Intermediário</li>
+          <li>Campanhas segmentadas</li>
+          <li>Relatórios de conversão</li>
+          <li>Multiunidade e integração</li>
+          <li>Alunos ilimitados</li>
+          <li>3.000 lembretes + 500 campanhas/mês</li>
+        </ul>
+        <a class="botao secundario" href="#duvidas">Começar piloto</a>
+      </article>
+    </div>
+    <p class="nota">Sem fidelidade. Mensagens além da franquia: R$ 0,07 por lembrete/cobrança
+      e R$ 0,45 por campanha, com a prévia da fatura visível no painel.</p>
+  </section>
+
+  <section id="duvidas">
+    <h2>Dúvidas frequentes</h2>
+    <details><summary>Preciso trocar o número da academia?</summary>
+      <p>Não. Conectamos o número que você já usa à API oficial do WhatsApp, com acompanhamento na ativação.</p></details>
+    <details><summary>E se o robô não souber responder?</summary>
+      <p>A conversa cai na caixa de entrada da sua equipe, com todo o histórico. Ninguém fica sem resposta.</p></details>
+    <details><summary>Funciona com o sistema que já uso?</summary>
+      <p>Sim. Começamos importando sua base por planilha; integração com sistemas de gestão entra no plano Premium.</p></details>
+    <details><summary>Tem fidelidade?</summary>
+      <p>Não. Piloto de 14 dias e cancelamento quando quiser, levando seus contatos e histórico.</p></details>
+    <details><summary>Isso não é spam?</summary>
+      <p>Não. Só falamos com aluno e lead que autorizou, e toda campanha tem opção de sair. É assim que a API oficial funciona.</p></details>
+  </section>
+
+  <section>
+    <h2>Pronto para nenhum aluno ficar sem resposta?</h2>
+    <p class="sub">Piloto de 14 dias com implantação assistida, configurado com os planos e horários da sua academia.</p>
+    <a class="botao" href="#planos">Quero o piloto</a>
+  </section>
+</main>
+<footer>
+  <p><strong>VoltaFit</strong> · Automação de WhatsApp para academias, artes marciais e beach tennis · <span id="ano"></span></p>
+</footer>
+<script>
+  const brl = v => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  const numero = id => Math.max(0, parseInt(document.getElementById(id).value.replace(/\D/g, ""), 10) || 0);
+  const planos = [
+    { nome: "Básico", preco: 97, alunos: 200, utilidade: 500, marketing: 50 },
+    { nome: "Intermediário", preco: 197, alunos: 600, utilidade: 1500, marketing: 200 },
+    { nome: "Premium", preco: 397, alunos: Infinity, utilidade: 3000, marketing: 500 }
+  ];
+  function simular() {
+    const alunos = numero("alunos"), utilidade = numero("utilidade"), marketing = numero("marketing");
+    const plano = planos.find(p => alunos <= p.alunos) || planos[2];
+    const excedente = Math.max(0, utilidade - plano.utilidade) * 0.07 +
+                      Math.max(0, marketing - plano.marketing) * 0.45;
+    document.getElementById("rPlano").textContent = plano.nome;
+    document.getElementById("rAssinatura").textContent = brl(plano.preco);
+    document.getElementById("rMensagens").textContent = brl(excedente);
+    document.getElementById("rTotal").textContent = brl(plano.preco + excedente) + "/mês";
+  }
+  ["alunos", "utilidade", "marketing"].forEach(id =>
+    document.getElementById(id).addEventListener("input", simular));
+  document.getElementById("ano").textContent = new Date().getFullYear();
+  simular();
+</script>
+</body>
+</html>
