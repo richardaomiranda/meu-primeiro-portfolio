@@ -158,12 +158,22 @@
   h1 .linha>span{animation:sobe-linha .9s cubic-bezier(.22,1,.36,1) both}
   h1 .linha:nth-child(2)>span{animation-delay:.14s}
   h1 .linha:nth-child(3)>span{animation-delay:.28s}
-  .revelar{opacity:0;transform:translateY(36px);transition:opacity .7s ease,transform .7s cubic-bezier(.22,1,.36,1)}
-  .revelar.visivel{opacity:1;transform:none}
+  .revelar{transform:translateY(24px);transition:transform .7s cubic-bezier(.22,1,.36,1)}
+  .revelar.visivel{transform:none}
   @media(prefers-reduced-motion:reduce){
     h1 .linha>span{animation:none}
     .revelar{opacity:1;transform:none;transition:none}
   }
+
+  @keyframes balao-entra{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  #chatCorpo .balao{animation:balao-entra .45s ease both}
+  #chatCorpo .balao:nth-of-type(1){animation-delay:.2s}
+  #chatCorpo .balao:nth-of-type(3){animation-delay:1.5s}
+  #chatCorpo .balao:nth-of-type(4){animation-delay:2.2s}
+  #chatCorpo .balao:nth-of-type(5){animation-delay:2.6s}
+  @keyframes carimbo-bate{0%{opacity:0;transform:scale(1.7) rotate(-16deg)}100%{opacity:1;transform:scale(1) rotate(-6deg)}}
+  .carimbo{animation:carimbo-bate .35s ease-in 3.1s both}
+  @media(prefers-reduced-motion:reduce){#chatCorpo .balao,.carimbo{animation:none}}
 </style>
 </head>
 <body>
@@ -508,7 +518,7 @@
     corpo.innerHTML = c.msgs.map(([quem, texto, hora], i) =>
       (i === 1 ? '<div class="digitando" aria-hidden="true"><i></i><i></i><i></i></div>' : "") +
       `<div class="balao ${quem}">${texto}<span class="hora">${hora}</span></div>`).join("");
-    if (window.gsap && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (false) {
       const tl = gsap.timeline({ defaults: { ease: "power2.out" } });
       tl.from("#chatCorpo .balao, #chatCorpo .digitando, #carimbo", { autoAlpha: 0, y: 14, duration: .01 })
         .to("#chatCorpo .balao:nth-of-type(1)", { autoAlpha: 1, y: 0, duration: .45, delay: .2 })
@@ -547,11 +557,6 @@
     gsap.registerPlugin(ScrollTrigger);
     const mm2 = gsap.matchMedia();
     mm2.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.from("h1 .linha > span", { yPercent: 110, duration: 1, stagger: .14, ease: "power4.out", delay: .15 });
-      gsap.utils.toArray("section h2").forEach(h => {
-        gsap.from(h, { y: 40, duration: .8, ease: "power3.out",
-          scrollTrigger: { trigger: h, start: "top 92%", once: true } });
-      });
       const trilho = document.getElementById("diaTrilho");
       if (innerWidth > 900) {
         gsap.to(trilho, { x: () => -(trilho.scrollWidth - innerWidth * .9), ease: "none",
@@ -560,7 +565,6 @@
       document.querySelectorAll(".camada").forEach((camada, i) => {
         camada.addEventListener("pointerenter", () => gsap.to(camada, { y: -16, duration: .35, ease: "power2.out" }));
         camada.addEventListener("pointerleave", () => gsap.to(camada, { y: 0, duration: .45, ease: "power2.inOut" }));
-        gsap.from(camada, { y: 60, duration: .8, delay: i * .15, ease: "power3.out",
           scrollTrigger: { trigger: camada, start: "top 94%", once: true } });
       });
     });
